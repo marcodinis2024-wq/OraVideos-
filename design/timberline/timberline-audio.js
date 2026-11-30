@@ -54,12 +54,14 @@
     if (/nuve|cloud/.test(n)) return fim ? 'nuvens-fim' : 'nuvens';
     if (/regresso|return|recolhe|entram|volta.*cart|cart.*volta/.test(n)) return 'regresso';
     if (/pop|servico|cartao|cartoes|card/.test(n)) return 'pop';
-    if (/encaix|snap|clack|montante|corte|fundac|estrutura|contravent|madeira|wood/.test(n)) return 'encaixe';
+    if (/encaix|snap|clack|montante|fundac|estrutura|contravent|madeira|wood/.test(n)) return 'encaixe';
+    if (/corte/.test(n)) return t < 10.5 ? 'encaixe' : 'musica';         // cortes na batida só levam encaixe na estrutura
     if (/toque|tap|touch|click|clique|botao|button/.test(n)) return 'toque';
     if (/swipe|desliz|galeria|arrasta/.test(n)) return 'swipe';
     if (/telemovel|fecho|phone|assenta/.test(n)) return 'assentar';
     if (/fibra|isola|wool|fiber/.test(n)) return fim ? 'fibras-fim' : 'fibras';
     if (/luz|veio|glint|brilho|lamina/.test(n)) return 'luz';
+    if (/recuo|push|pagina/.test(n)) return 'musica';                    // sem SFX próprio (a música/crash cobre; whooshes só órbita e regresso)
     if (/whoosh/.test(n)) return t < 2.5 ? 'orbita' : t > 15 ? 'regresso' : null;
     if (/final|nota|url|linha|selo|logo|cta/.test(n)) return 'final';
     if (/^ar\b|_ar\b|air|passagem/.test(n)) return 'ar';
@@ -398,13 +400,13 @@
         bed(t, t + d, 'p', 'bandpass', [[t, 500], [t + d * 0.5, 1250, 'e'], [t + d, 700, 'e']], 0.8, [[t, 0], [t + d * 0.45, g], [t + d, 0]], -0.7, 0.7, sBus, 2.3);
       },
       // veio de luz dourado: brilho agudo estreito L→R + 2 parciais (Ré7/Lá7) na sala — não é um whoosh
-      glint: (t, d = 0.7, g = 0.16) => {
+      glint: (t, d = 0.7, g = 0.3) => {
         if (!on(t)) return;
         send(noise(t, d, 'bandpass', 6000, 9000, g, sBus, 3, -0.7, 0.7, 0.5), hallS, 0.5);
         [2349.32, 3520].forEach((f, i) => send(tone(t + 0.1 + i * 0.12, 'sine', f, f, 0.9, g * 0.12, sBus, 0.05, -0.3 + 0.6 * i), hallS, 0.8));
       },
       // telemóvel volta / recua (se o vídeo marcar): assentar discreto (baque de feltro + ar grave curto) — regra: sem whoosh
-      settle: (t, i = 0, g = 0.2) => {
+      settle: (t, i = 0, g = 0.28) => {
         if (!on(t)) return; const v = vary(t, 150, 0.04);
         tone(t + 0.12, 'sine', 120 * v, 78 * v, 0.14, g * 0.45, sBus, 0.006);
         noise(t, 0.35, 'lowpass', 500, 220, g * 0.25, sBus, 0.7, i % 2 ? -0.2 : 0.2, 0, 0.6, 'p');
@@ -423,9 +425,9 @@
       // ESPAÇO (0 → aterragem): drone subgrave (Ré1 · Ré2 · Lá2) + riser (ruído e serras a subir) + cintilar de estrelas
       espaco: (t0, tl) => {
         const end = tl - 0.07; if (end <= from) return; const s = Math.max(t0, from);
-        [[36.71, 0.12], [73.42, 0.04], [110.0, 0.008]].forEach(([f, g]) => {
+        [[36.71, 0.09], [73.42, 0.03], [110.0, 0.006]].forEach(([f, g]) => {
           const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f; const e = ctx.createGain();
-          autom(e.gain, [[t0, 0], [t0 + 0.7, g], [end - 0.04, g * 1.25], [end, 0]]); o.connect(e); e.connect(sBus); o.start(at(s)); o.stop(at(end + 0.05)); });
+          autom(e.gain, [[t0, 0], [t0 + 0.7, g * 0.45], [end - 0.04, g * 1.3], [end, 0]]); o.connect(e); e.connect(sBus); o.start(at(s)); o.stop(at(end + 0.05)); });
         bed(t0 + 0.2, end, 'p', 'bandpass', [[t0 + 0.2, 320], [end, 6200, 'e']], 1.3, [[t0 + 0.2, 0], [t0 + (end - t0) * 0.6, 0.035], [end - 0.02, 0.14], [end, 0]], -0.3, 0.3, sBus, 0.5);
         [-0.3, 0.3].forEach((pn, i) => {
           const o = ctx.createOscillator(); o.type = 'sawtooth'; o.detune.value = i ? 6 : -6; autom(o.frequency, [[t0 + 0.4, 146.83], [end, 293.66, 'e']]);
@@ -453,7 +455,7 @@
       // ATERRAGEM (3,0 = drop): impacto suave e quente com sub (impacto grave #1), corpo, micro-shake e cauda
       aterragem: (t, g = 1) => {
         if (!on(t)) return;
-        tone(t, 'sine', 92, 36, 1.5, 0.75 * g, sBus, 0.006);
+        tone(t, 'sine', 92, 36, 1.5, 0.55 * g, sBus, 0.006);
         tone(t, 'triangle', 190, 70, 0.14, 0.22 * g, sBus, 0.003);
         send(noise(t, 0.5, 'lowpass', 1600, 140, 0.35 * g, sBus, 0.7, -0.3, 0.3, 0.02, 'p'), roomS, 0.7);
         send(noise(t, 1.8, 'lowpass', 3000, 600, 0.06 * g, sBus, 0.6, -0.5, 0.5, 0.03, 'p'), hallS, 1);
