@@ -1,8 +1,10 @@
-/* Timberline — reel de lançamento do site · banda sonora (música + SFX + ambiente) sintetizada em Web Audio.
- * 30,0 s a 120 BPM (batida 0,5 s · compasso 2 s · colcheia 0,25 s). Vídeo a 60 fps (fotograma = t × 60).
- * Tom: Ré maior. Piano de feltro + guitarra limpa (Karplus-Strong) + pads quentes de triângulo + baixo redondo.
- * Progressão: Dmaj9 · Gmaj9 · Bm11 · Gmaj9 · D/F# · A6sus · Em9 · A9sus → (18 s) Dmaj9 · F#m7 · Gmaj9 · Em9 · A9sus → D (27 s).
- * Sem voz-off; sem Toque ORA (a marca é a Timberline).
+/* Timberline — reel de lançamento do site · v2 "mais animada" · banda sonora (música + SFX) sintetizada em Web Audio.
+ * Plano: briefing/09-timberline-reel.md §7. 30,0 s a 120 BPM (batida 0,5 s · compasso 2 s · semicolcheia 0,125 s). 60 fps.
+ * Tom: Ré maior. Identidade quente (madeira, piano de feltro, guitarra limpa Karplus-Strong, pads de triângulo) com groove:
+ * bombo, clap/snap, hi-hats leves, baixo com movimento, arpejo de guitarra e stabs de piano. Sem voz-off; sem Toque ORA.
+ * Estrutura: 0–3 intro espacial (drone, riser, estrelas) → 3,0 DROP (aterragem) → 10–13 respiração (isolamento, sem bombo,
+ * riser) → 13,0 abre na sala → 16–21 groove completo (serviços) → 21–25 galeria → 25–26 fill → 26,0 nota final, cauda até 30.
+ * Progressão (compassos de 2 s a partir de 3,0): D · Bm · G · A · Em A · D · Bm · G · A · D · Bm · G → D.
  *
  * window.makeAudio(ctx, dest, T0, from[, opts])
  *   ctx  — AudioContext ou OfflineAudioContext
@@ -11,78 +13,72 @@
  *   from — segundo de início (playback a meio); só agenda eventos com t >= from (camas longas retomam a meio)
  *   opts — opcional: { stem: 'music' | 'sfx' } para renders de verificação (por omissão: tudo)
  *
- * window.TL_renderAudio([opts]) → Promise<{ b64, lufs, tp, gain }>
+ * window.TL_renderAudio([opts]) → Promise<{ b64, lufs, tp, gainDb }>
  *   Render offline 48 kHz + masterização (K-weighting BS.1770 → ganho para −14 LUFS → limitador de true peak
  *   com lookahead 5 ms e sobreamostragem 4× → teto −1,5 dBTP) → WAV 24 bits em base64.
- *   Se a página não definir window.__renderAudio, este ficheiro define-o a devolver TL_renderAudio().b64.
+ *   Para o export, a página deve usar: window.__renderAudio = async () => (await window.TL_renderAudio()).b64;
+ *   (se a página não definir __renderAudio, este ficheiro define-o assim).
  *
- * SFX e window.SFX_CUES = [[t, 'nome'], …]: se existir, os tempos dos SFX vêm daí (nomes reconhecidos por
- * palavra-chave, sem acentos; ver classify()). Os tipos sem cue usam os tempos do plano (CUES_PLANO), exceto
- * os opcionais (montantes), que só soam se o vídeo os marcar. Tipos: madeira · recuo · toque · ecra · encaixe ·
- * montante · fibras/fibras-fim · ar · membrana · rolo/rolo-fim · luz · exterior · assentar · swipe · final
- * ('musica' e nomes desconhecidos não disparam SFX). Regra de marca: whooshes só no recuo e na entrada no ecrã;
- * "whoosh_telemovel"/"whoosh_fecho" passam a 'assentar' (baque de feltro discreto, sem whoosh).
- * A música (acordes, pulsação, aberturas de filtro) fica na grelha de 120 BPM e não se move.
- * Para o export, a página deve usar: window.__renderAudio = async () => (await window.TL_renderAudio()).b64;
+ * SFX e window.SFX_CUES = [[t, 'nome'], …]: se existir, os tempos dos SFX vêm daí (nomes reconhecidos por palavra-chave,
+ * sem acentos; ver classify()). Os tipos sem cue usam os tempos do plano (CUES_PLANO). Tipos: espaco · orbita ·
+ * nuvens/nuvens-fim · aterragem · toque · encaixe · fibras/fibras-fim · ar · luz · pop · regresso · assentar · swipe · final
+ * ('musica' e nomes desconhecidos não disparam SFX; os desconhecidos aparecem num console.warn).
+ * Whooshes só na órbita (1,0) e no regresso dos cartões (20,3). Impactos graves (3): aterragem 3,0 · abertura 13,0 · final 26,0.
+ * A música (acordes, groove, aberturas de filtro, vazios antes dos drops) fica na grelha de 120 BPM e não se move.
  *
- * Determinístico: o "acaso" (pitch ±2–3 %, grãos, pássaros, rajadas) vem de hashes e de PRNG com semente fixa;
- * tempos na grelha de amostras. Master: HPF 30 Hz → compressor suave → limitador → tanh suave.
+ * Determinístico: o "acaso" (pitch ±2–4 %, grãos, estrelas) vem de hashes e de PRNG com semente fixa; tempos na grelha
+ * de amostras. Master: HPF 30 Hz → compressor suave → limitador → tanh suave.
  */
 (function () {
   'use strict';
   const DUR = 30;
   const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 
-  /* Tempos do plano (briefing/09-timberline-reel.md §3 + pedido). 'ecra' = momento em que se entra no ecrã
-   * (o whoosh cresce 0,55 s antes e acaba nesse instante); 'recuo' = início do recuo (whoosh de 0,85 s). */
+  /* Tempos do plano (§7). 'aterragem' também marca o fim do riser; 'nuvens-fim' fecha a passagem de ar. */
   const CUES_PLANO = [
-    [0.5, 'madeira'], [1.5, 'recuo'], [5.0, 'toque'], [7.0, 'ecra'], [7.0, 'encaixe'],
-    [8.5, 'montante'], [9.5, 'montante'], [10.5, 'montante'],
-    [11.0, 'fibras'], [11.4, 'ar'], [14.5, 'rolo'], [17.75, 'rolo-fim'], [18.0, 'exterior'],
-    [23.0, 'swipe'], [25.0, 'toque'], [27.0, 'final'],
+    [0.0, 'espaco'], [1.0, 'orbita'], [1.8, 'nuvens'], [2.6, 'nuvens-fim'], [3.0, 'aterragem'],
+    [5.5, 'toque'], [6.5, 'encaixe'], [7.5, 'encaixe'], [8.5, 'encaixe'], [9.5, 'encaixe'],
+    [10.0, 'fibras'], [10.4, 'ar'], [13.0, 'fibras-fim'], [13.0, 'luz'],
+    [16.5, 'pop'], [17.5, 'pop'], [18.5, 'pop'], [20.3, 'regresso'],
+    [21.8, 'swipe'], [22.8, 'swipe'], [24.5, 'toque'], [26.0, 'final'],
   ];
   window.TL_CUES_PLANO = CUES_PLANO;
 
   /* nome do cue → tipo de SFX (palavras-chave, sem acentos; a ordem importa) */
   const classify = (name, t) => {
     const n = String(name || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    const fim = /fim|end|stop|lift|sai/.test(n);
-    if (/encaix|snap|clack/.test(n)) return 'encaixe';
-    if (/montante|stud|contravent|corte/.test(n)) return 'montante';
-    if (/madeira|wood|knock|seco/.test(n)) return 'madeira';
-    if (/recuo|pull|zoom.?out|dolly.?out|afasta/.test(n)) return 'recuo';
+    const fim = /fim|end|stop|sai/.test(n);
+    if (/aterr|landing|impact/.test(n)) return 'aterragem';
+    if (/espaco|space|terra|earth|estrel|star|drone|riser/.test(n)) return 'espaco';
+    if (/orbita|orbit/.test(n)) return 'orbita';
+    if (/nuve|cloud/.test(n)) return fim ? 'nuvens-fim' : 'nuvens';
+    if (/regresso|return|recolhe|entram|volta.*cart|cart.*volta/.test(n)) return 'regresso';
+    if (/pop|servico|cartao|cartoes|card/.test(n)) return 'pop';
+    if (/encaix|snap|clack|montante|corte|fundac|estrutura|contravent|madeira|wood/.test(n)) return 'encaixe';
     if (/toque|tap|touch|click|clique|botao|button/.test(n)) return 'toque';
     if (/swipe|desliz|galeria|arrasta/.test(n)) return 'swipe';
-    if (/telemovel|fecho|phone|assenta/.test(n)) return 'assentar';     // regra: sem whoosh aqui (só recuo e ecrã)
-    if (/ecra|screen|push|entrada|mergulh|dive|zoom.?in/.test(n)) return 'ecra';
-    if (/whoosh/.test(n)) return t < 4 ? 'recuo' : t < 9 ? 'ecra' : 'assentar';
-    if (/membrana|membrane|barreira/.test(n)) return 'membrana';
-    if (/fibra|isola|la-de-rocha|wool|fiber/.test(n)) return fim ? 'fibras-fim' : 'fibras';
-    if (/rolo|fita|roll|tape|sela|junta/.test(n)) return fim ? 'rolo-fim' : 'rolo';
-    if (/luz|glint|brilho|veio|lamina/.test(n)) return 'luz';
-    if (/exterior|janela|sala|ambiente|vento|abre|abertura|open|caixilh|conforto/.test(n)) return 'exterior';
-    if (/final|nota|logo|url|linha|cta/.test(n)) return 'final';
-    if (/^ar\b|air|passagem/.test(n)) return 'ar';
-    if (/acorde|musica|music|batida|beat/.test(n)) return 'musica';      // a música vive na grelha: sem SFX
+    if (/telemovel|fecho|phone|assenta/.test(n)) return 'assentar';
+    if (/fibra|isola|wool|fiber/.test(n)) return fim ? 'fibras-fim' : 'fibras';
+    if (/luz|veio|glint|brilho|lamina/.test(n)) return 'luz';
+    if (/whoosh/.test(n)) return t < 2.5 ? 'orbita' : t > 15 ? 'regresso' : null;
+    if (/final|nota|url|linha|selo|logo|cta/.test(n)) return 'final';
+    if (/^ar\b|_ar\b|air|passagem/.test(n)) return 'ar';
+    if (/acorde|musica|music|batida|beat|drop|sala|abre|abertura|recuo/.test(n)) return 'musica'; // a música vive na grelha
     return null;
   };
-  // tipos que só soam se o vídeo os marcar (quando há SFX_CUES): sem movimento, sem som
-  const OPCIONAIS = new Set(['montante']);
 
   const resolveCues = () => {
     let ext = null;
     try { if (Array.isArray(window.SFX_CUES) && window.SFX_CUES.length) ext = window.SFX_CUES; } catch (e) { /* sem cues */ }
-    const by = {}, add = (k, t) => { (by[k] = by[k] || []).push(t); }, unknown = [];
+    const by = {}, add = (k, t) => { const a = (by[k] = by[k] || []); if (!a.some(x => Math.abs(x - t) < 0.06)) a.push(t); }, unknown = [];
     if (ext) ext.forEach(c => {
       if (!c) return; const t = +c[0]; if (!isFinite(t)) return;
       const k = classify(c[1], t);
       if (k) add(k, t); else unknown.push(c);
     });
     const fromExt = new Set(Object.keys(by));
-    CUES_PLANO.forEach(([t, k]) => { if (!fromExt.has(k) && !(ext && OPCIONAIS.has(k))) add(k, t); });
+    CUES_PLANO.forEach(([t, k]) => { if (!fromExt.has(k)) add(k, t); });
     Object.keys(by).forEach(k => by[k].sort((a, b) => a - b));
-    // fim do rolo: se o vídeo deu o início mas não o fim, acaba 0,25 s antes do exterior (máx. 3,25 s)
-    if (fromExt.has('rolo') && !fromExt.has('rolo-fim')) by['rolo-fim'] = by.rolo.map(t => Math.min(t + 3.25, (by.exterior[0] || 18) - 0.25));
     if (unknown.length && typeof console !== 'undefined') console.warn('[timberline-audio] cues sem som atribuido:', unknown);
     return { by, external: !!ext, unknown };
   };
@@ -129,6 +125,8 @@
     const mlvl = ctx.createGain();
     const mlpf = ctx.createBiquadFilter(); mlpf.type = 'lowpass'; mlpf.Q.value = 0.6; mlpf.connect(mlvl);
     const mBus = ctx.createGain(); mBus.gain.value = 0.22; mBus.connect(mlpf);
+    const pumpB = ctx.createGain(); pumpB.connect(mBus);  // sidechain do baixo
+    const pumpP = ctx.createGain(); pumpP.connect(mBus);  // sidechain dos pads (mais leve)
     const send = (node, to, g) => { const s = ctx.createGain(); s.gain.value = g; node.connect(s); s.connect(to); };
     const hallM = mkRev(3.4, 2.4, 0.024, 0.55, 0.06), hallMG = ctx.createGain(); hallMG.gain.value = 0.36; hallM.connect(hallMG); hallMG.connect(mBus);
     const roomM = mkRev(0.7, 3.5, 0.006, 0.6, 0.15), roomMG = ctx.createGain(); roomMG.gain.value = 0.18; roomM.connect(roomMG); roomMG.connect(mBus);
@@ -158,12 +156,6 @@
       for (; i < pts.length; i++) { const [t, v, m] = pts[i];
         if (m === 's') param.setValueAtTime(v, at(t)); else if (m === 'e') param.exponentialRampToValueAtTime(Math.max(v, 1e-4), at(t)); else param.linearRampToValueAtTime(v, at(t)); }
     };
-    // filtro e nível da música: intro filtrada · abre no 1.º acorde (3,0) · aberta com a pulsação (7,0) ·
-    // fecha e baixa −7 dB sob o rolo (14,5–18) · abre de vez a 18,0 · −1,7 dB sob os acentos da galeria (22–26)
-    autom(mlpf.frequency, [[0, 420], [2.9, 700, 'e'], [3.0, 3200, 's'], [6.9, 6500, 'e'], [7.0, 20000, 's'], [14.3, 20000], [14.8, 1300, 'e'],
-      [17.2, 1300], [18.0, 20000, 'e'], [30, 20000]]);
-    autom(mlvl.gain, [[0, 1], [14.3, 1], [14.8, 0.45], [17.4, 0.45], [18.0, 1], [21.8, 1], [22.3, 0.9], [26.3, 0.9], [27, 1], [30, 1]]);
-
     /* ---------- primitivas ---------- */
     const panNode = (p0, p1, t, dur) => { const p = ctx.createStereoPanner(); p.pan.setValueAtTime(p0, at(Math.max(t, from))); if (p1 !== p0) p.pan.linearRampToValueAtTime(p1, at(t + dur)); return p; };
     const tone = (t, type, f0, f1, dur, g, out, atk = 0.005, pan = 0) => {
@@ -251,7 +243,7 @@
       if (t1 <= from) return; const s = Math.max(t0, from);
       const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.4; autom(lp.frequency, Array.isArray(cut) ? cut : [[t0, cut]]);
       const e = ctx.createGain(); autom(e.gain, [[t0, 0], [t0 + fin, g], [t1 - fout, g], [t1, 0]]);
-      lp.connect(e); e.connect(mBus); send(e, hallM, 0.6);
+      lp.connect(e); e.connect(pumpP); send(e, hallM, 0.6);
       notes.forEach((m, i) => {
         const f = mtof(m);
         [[-7, -width, 'triangle', 0.5], [7, width, 'triangle', 0.5], [0, 0, 'sawtooth', 0.07]].forEach(([det, pn, ty, gv]) => {
@@ -267,75 +259,103 @@
       const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 650; lp.Q.value = 0.6;
       const e = ctx.createGain(); e.gain.setValueAtTime(0, at(t)); e.gain.linearRampToValueAtTime(g, at(t + 0.008)); e.gain.setTargetAtTime(g * 0.72, at(t + 0.02), 0.12); e.gain.setTargetAtTime(0, at(t + dur), 0.05);
       [[1, 'sine', 1], [1, 'triangle', 0.3], [2, 'sine', 0.1]].forEach(([r, ty, a]) => { const o = ctx.createOscillator(); o.type = ty; o.frequency.value = f * r; const gg = ctx.createGain(); gg.gain.value = a; o.connect(gg); gg.connect(lp); o.start(at(t)); o.stop(at(t + dur + 0.4)); });
-      lp.connect(e); e.connect(mBus);
+      lp.connect(e); e.connect(pumpB);
     };
     // pulsação discreta: bombo de feltro, escova, shaker
-    const kick = (t, g = 0.5) => { if (!on(t)) return; tone(t, 'sine', 118, 46, 0.3, g * 0.5, mBus, 0.004); noise(t, 0.012, 'lowpass', 1400, 500, g * 0.08, mBus, 0.7, 0, 0, 0.2); };
-    const brush = (t, g = 0.5) => { if (!on(t)) return; send(noise(t, 0.16, 'bandpass', 3600 * vary(t, 21, 0.04), 2600, g * 0.06, mBus, 0.8, 0.12, 0.12, 0.25), roomM, 0.6); };
-    const shaker = (t, g = 0.5) => { if (on(t)) noise(t, 0.07, 'bandpass', 7200, 7800, g * 0.045, mBus, 1.1, -0.3, -0.3, 0.55); };
-    const revCym = (tEnd, len, g) => { if (on(tEnd - len)) send(noise(tEnd - len, len, 'highpass', 3500, 8000, g, mBus, 0.6, -0.2, 0.2, 0.96), hallM, 0.5); };
+    /* ---------- bateria (groove quente, com sidechain leve no baixo e nos pads) ---------- */
+    const pump = (t) => { if (!on(t)) return; [[pumpB, 0.5, 0.24], [pumpP, 0.62, 0.32]].forEach(([n, d, rel]) => { n.gain.setValueAtTime(1, at(Math.max(from, t - 0.004))); n.gain.linearRampToValueAtTime(d, at(t + 0.008)); n.gain.linearRampToValueAtTime(1, at(t + rel)); }); };
+    const kick = (t, g = 1, doPump = true) => {
+      if (!on(t)) return;
+      tone(t, 'sine', 150, 47, 0.34, g * 0.42, mBus, 0.003);
+      tone(t, 'triangle', 260, 100, 0.03, g * 0.1, mBus, 0.002);
+      noise(t, 0.006, 'lowpass', 3500, 1500, g * 0.05, mBus, 0.7, 0, 0, 0.2);
+      if (doPump) pump(t);
+    };
+    const clap = (t, g = 1) => { if (!on(t)) return; [0, 0.008, 0.017].forEach((d, i) => { const p = noise(t + d, i === 2 ? 0.13 : 0.016, 'bandpass', 1500 * vary(t, 24, 0.03), 1150, g * (i === 2 ? 0.05 : 0.03), mBus, 1.2, 0.05, 0.05, 0.06); if (i === 2) { send(p, roomM, 1); send(p, hallM, 0.2); } }); tone(t, 'triangle', 200, 165, 0.06, g * 0.02, mBus, 0.002); };
+    const fsnap = (t, g = 1) => { if (!on(t)) return; send(noise(t, 0.03, 'bandpass', 2600 * vary(t, 25, 0.04), 2200, g * 0.06, mBus, 1.4, -0.1, -0.1, 0.08), roomM, 0.8); tone(t, 'sine', 1900, 1500, 0.015, g * 0.02, mBus, 0.001, -0.1); };
+    const hat = (t, g = 1, open = false) => { if (on(t)) noise(t, open ? 0.16 : 0.03, 'bandpass', 9200 * vary(t, 26, 0.02), 10200, g * 0.03, mBus, 0.7, 0.28, 0.28, 0.08); };
+    const shaker = (t, g = 1) => { if (on(t)) noise(t, 0.06, 'bandpass', 7000, 7800, g * 0.03, mBus, 1.1, -0.3, -0.3, 0.55); };
+    const crash = (t, g = 1) => { if (on(t)) send(noise(t, 1.9, 'highpass', 5200, 7200, g * 0.04, mBus, 0.6, -0.3, 0.3, 0.006), hallM, 0.4); };
+    const revCym = (tEnd, len, g = 1) => { if (on(tEnd - len)) send(noise(tEnd - len, len, 'highpass', 3500, 8000, g * 0.05, mBus, 0.6, -0.2, 0.2, 0.96), hallM, 0.5); };
+    const clapRoll = (t0, t1, n, g0 = 0.2, g1 = 0.8) => { for (let k = 0; k < n; k++) { const x = k / (n - 1), u = t0 + (t1 - t0) * (1 - Math.pow(1 - x, 1.4)); clap(u, g0 + (g1 - g0) * x); } };
 
     /* ---------- música ---------- */
-    // p: voicing do piano · pad · a: arpejo da guitarra · b: baixo (MIDI)
     const CH = {
-      D:  { b: 38, p: [50, 57, 61, 64, 66], pad: [57, 61, 64, 66], a: [62, 66, 69, 73] }, // Dmaj9
-      G:  { b: 43, p: [55, 59, 62, 66, 69], pad: [55, 62, 66, 69], a: [59, 62, 66, 69] }, // Gmaj9
-      Bm: { b: 47, p: [54, 57, 61, 64],     pad: [54, 57, 62, 66], a: [59, 62, 66, 69] }, // Bm11
-      DF: { b: 42, p: [57, 62, 64, 69],     pad: [57, 62, 64, 66], a: [62, 66, 69, 74] }, // D/F#
-      As: { b: 45, p: [57, 62, 64, 66, 71], pad: [57, 62, 64, 71], a: [64, 69, 71, 74] }, // A6sus
-      Em: { b: 40, p: [55, 62, 66, 71],     pad: [55, 59, 62, 66], a: [59, 62, 66, 71] }, // Em9
-      A9: { b: 45, p: [55, 59, 62, 64],     pad: [55, 59, 62, 64], a: [62, 64, 67, 71] }, // A9sus
-      Fm: { b: 42, p: [57, 61, 64, 69],     pad: [57, 61, 64, 69], a: [61, 64, 69, 73] }, // F#m7
+      D:  { b: 38, p: [57, 61, 64, 66], pad: [57, 61, 64, 66], a: [62, 66, 69, 73] }, // Dmaj9
+      Bm: { b: 47, p: [54, 57, 61, 62], pad: [54, 57, 62, 66], a: [59, 62, 66, 69] }, // Bm11
+      G:  { b: 43, p: [55, 59, 62, 66], pad: [55, 62, 66, 69], a: [59, 62, 66, 69] }, // Gmaj9
+      A:  { b: 45, p: [57, 61, 64, 66], pad: [57, 61, 64, 69], a: [61, 64, 69, 71] }, // A6/9
+      Em: { b: 40, p: [55, 62, 66, 71], pad: [55, 59, 62, 66], a: [59, 62, 66, 71] }, // Em9
+      A9: { b: 45, p: [55, 59, 62, 64], pad: [55, 59, 62, 64], a: [62, 64, 67, 71] }, // A9sus
     };
-    const TLN = [[3, 5, 'D'], [5, 7, 'G'], [7, 9, 'Bm'], [9, 11, 'G'], [11, 13, 'DF'], [13, 14.5, 'As'], [14.5, 16.5, 'Em'], [16.5, 18, 'A9'],
-      [18, 20, 'D'], [20, 22, 'Fm'], [22, 24, 'G'], [24, 25, 'Em'], [25, 26.5, 'A9']];
-    const PULSE = [[7, 14.5], [20, 26.5]];
-    const inPulse = t => PULSE.some(([a, b]) => t >= a - 1e-6 && t < b - 0.2);
+    const BARS = [[3, 5, 'D'], [5, 7, 'Bm'], [7, 9, 'G'], [9, 11, 'A'], [11, 12, 'Em'], [12, 13, 'A9'], [13, 15, 'D'], [15, 17, 'Bm'],
+      [17, 19, 'G'], [19, 21, 'A'], [21, 23, 'D'], [23, 25, 'Bm'], [25, 26, 'G']];
+    const chordAt = u => CH[(BARS.find(([a, b]) => u >= a - 1e-6 && u < b - 1e-6) || BARS[BARS.length - 1])[2]];
+    const secAt = u => u < 10 ? 'drop' : u < 13 ? 'iso' : u < 16 ? 'sala' : u < 21 ? 'serv' : u < 25 ? 'gal' : 'fill';
 
-    // intro (0–3): 0,5 s de silêncio absoluto; drone de Ré muito filtrado a nascer; piano invertido a inchar até ao 1.º acorde
-    pad(0.5, 3.15, [50, 57, 62], 380, 0.045, 2.2, 0.15, 0.3);
-    revPiano(3.0, 62, 1.3, 0.035); revPiano(3.0, 69, 1.0, 0.025);
+    // filtro e nível da música: intro espacial filtrada · vazios de 1 semicolcheia antes do drop (3,0), da sala (13,0) e da nota final (26,0)
+    autom(mlpf.frequency, [[0, 600], [2.93, 5000, 'e'], [3.0, 20000, 's'], [10.0, 20000], [10.5, 2400, 'e'], [12.0, 2400], [12.93, 9000, 'e'], [13.0, 20000, 's'],
+      [25.0, 20000], [25.93, 6000, 'e'], [26.0, 20000, 's'], [30, 20000]]);
+    autom(mlvl.gain, [[0, 1], [2.9, 1], [2.93, 0.12], [2.998, 0.12], [3.0, 1, 's'], [10.0, 1], [10.4, 0.8], [12.5, 0.8], [12.9, 1], [12.94, 0.15], [12.998, 0.15], [13.0, 1, 's'],
+      [21.0, 1], [21.3, 0.9], [24.9, 0.9], [25.0, 1], [25.92, 1], [25.95, 0.15], [25.998, 0.15], [26.0, 1, 's'], [30, 1]]);
 
-    TLN.forEach(([a, b, k]) => {
-      const c = CH[k];
-      const sec = a < 7 ? 'abre' : a < 14.5 ? 'pulso' : a < 18 ? 'sela' : a < 20 ? 'sala' : 'final';
-      const vel = { abre: 0.7, pulso: 0.5, sela: 0.38, sala: 0.85, final: 0.5 }[sec];
-      const pg = { abre: 0.022, pulso: 0.018, sela: 0.02, sala: 0.026, final: 0.018 }[sec];
-      const cut = { abre: 1500, pulso: 1700, sela: 1100, sala: [[a, 1200], [a + 2, 2600, 'e']], final: 1800 }[sec];
-      pad(a - 0.15, b + (b === 26.5 ? 0.35 : 0.15), c.pad, cut, pg, a === 3 ? 0.35 : 0.3, b === 26.5 ? 0.5 : 0.3);
-      roll(a, sec === 'sala' ? [38, ...c.p] : c.p, vel, (b - a) + 0.05, sec === 'sala' ? 0.9 : 0.6, sec === 'sala' ? 0.022 : 0.016);
-      // baixo: sustentado fora da pulsação; colcheias com acentos na pulsação
-      if (!inPulse(a)) bass(a, c.b, b - a, sec === 'sela' ? 0.11 : 0.15);
-      else for (let u = a; u < b - 1e-6; u += 0.25) {
-        if (!inPulse(u)) break;
-        const beat = Math.abs(u - Math.round(u * 2) / 2) < 1e-6, down = Math.abs(u - Math.round(u)) < 1e-6;
-        bass(u, c.b + ((Math.round(u * 4) % 8 === 6) ? 12 : 0), beat ? 0.2 : 0.12, (down ? 0.15 : beat ? 0.12 : 0.085) * (sec === 'final' ? 0.9 : 1));
-      }
+    // intro espacial (0–3): pad Ré add9 a nascer com filtro a abrir + brilho alto; piano e prato invertidos até ao vazio
+    pad(0.1, 2.95, [50, 57, 64, 69], [[0.1, 300], [2.93, 2600, 'e']], 0.03, 1.6, 0.03, 0.6);
+    pad(0.8, 2.95, [78, 81, 85], 3200, 0.006, 1.2, 0.03, 0.8);
+    revPiano(2.93, 62, 1.2, 0.03); revPiano(2.93, 69, 0.9, 0.022); revCym(2.93, 1.4, 1.1);
+
+    // pads por compasso (secção define brilho e nível)
+    BARS.forEach(([a, b, k]) => {
+      const s = secAt(a), c = CH[k];
+      const cut = { drop: 1800, iso: 1100, sala: [[a, 1600], [b, 3200, 'e']], serv: 2400, gal: 2000, fill: 2000 }[s];
+      const g = { drop: 0.016, iso: 0.013, sala: 0.032, serv: 0.016, gal: 0.015, fill: 0.016 }[s];
+      pad(a - 0.1, b + (b === 26 ? -0.06 : 0.1), c.pad, cut, g, 0.12, b === 26 ? 0.04 : 0.12);
+      if (s === 'sala') roll(a, [38, ...c.p, c.p[3] + 12], 0.82, b - a, 0.9, 0.02);          // sala: acordes abertos e largos
+      if (s === 'iso') { bass(a, c.b, b - a - 0.02, 0.09); roll(a, c.p, 0.3, b - a, 0.6, 0.02); }
     });
-    // pulsação (entra a 7,0 com o encaixe; sai a 14,5 para o rolo; volta a 20,0 depois de a sala respirar)
-    PULSE.forEach(([a, b], pi) => {
-      const lv = pi === 0 ? 1 : 0.95;
-      for (let u = a; u < b - 0.2; u += 0.25) {
-        const k = Math.round((u - a) * 4), down = k % 4 === 0, half = k % 4 === 2;
-        if (down) kick(u, 0.55 * lv * (k % 8 === 0 ? 1 : 0.8));
-        if (half) brush(u + 0.008, 0.5 * lv);
-        if (k % 2 === 1) shaker(u + 0.012, (0.4 + 0.15 * rnd(u, 22)) * lv);
-        // guitarra: arpejo em colcheias com padrão 0-1-2-3-2-1-3-2, ligeiro swing e dinâmica por hash
-        const ch = CH[TLN.find(([x, y]) => u >= x - 1e-6 && u < y - 1e-6)[2]];
-        const pat = [0, 1, 2, 3, 2, 1, 3, 2][k % 8];
-        guitar(u + (k % 2 ? 0.01 : 0), ch.a[pat], (k % 2 ? 0.42 : 0.55) * (0.9 + 0.2 * rnd(u, 23)) * lv, 0.42, pat % 2 ? 0.35 : -0.1);
+    if (on(10)) bass(10, CH.A.b, 0.98, 0.09);
+    // groove por semicolcheia (3,0 → 26,0)
+    for (let u = 3; u < 26 - 1e-6; u += 0.125) {
+      const kk = Math.round((u - 3) / 0.125) % 16, s = secAt(u), c = chordAt(u), sw = kk % 2 ? 0.012 : 0;
+      // bombo
+      if (s === 'drop' || s === 'gal') { if (kk === 0 || kk === 8) kick(u, 1); if (kk === 6) kick(u, 0.6, false); }
+      if (s === 'serv') { if (kk % 4 === 0) kick(u, kk % 8 === 0 ? 1 : 0.8, kk % 8 === 0); if (kk === 14) kick(u, 0.45, false); }
+      if (s === 'sala') { if (kk === 0 || kk === 8) kick(u, 0.85); }
+      if (s === 'fill') { if (kk === 0 || kk === 4) kick(u, 0.9); }
+      // clap / snap
+      if ((s === 'drop' || s === 'serv' || s === 'gal') && (kk === 4 || kk === 12)) { clap(u + 0.004, s === 'gal' ? 0.85 : 1); fsnap(u + 0.01, 0.5); }
+      if (s === 'sala' && (kk === 4 || kk === 12)) fsnap(u + 0.006, 1);
+      // hats
+      if (s === 'drop' || s === 'gal') hat(u + sw, kk % 4 === 2 ? 1 : 0.35);
+      if (s === 'serv') hat(u + sw, kk % 4 === 2 ? 1.1 : 0.5, kk === 14);
+      if (s === 'sala') hat(u + sw, kk % 4 === 2 ? 0.9 : 0.25, kk % 4 === 2);
+      if (s === 'iso') { const x = (u - 10) / 3; hat(u + sw, 0.2 + 0.6 * x * (kk % 2 ? 0.6 : 1)); }
+      if (s === 'iso' || s === 'sala') if (kk % 2) shaker(u + 0.01, 0.8 + 0.3 * rnd(u, 27));
+      // baixo com movimento: fundamental, oitava e quinta (semicolcheias sincopadas)
+      if (s === 'drop' || s === 'sala' || s === 'serv' || s === 'gal') {
+        const BL = { 0: [0, 0.22, 1], 3: [12, 0.1, 0.55], 4: [0, 0.18, 0.8], 7: [7, 0.1, 0.55], 8: [0, 0.22, 0.95], 10: [12, 0.1, 0.6], 11: [0, 0.1, 0.55], 14: [7, 0.2, 0.75] }[kk];
+        if (BL) bass(u + sw, c.b + BL[0], BL[1], 0.16 * BL[2] * (s === 'sala' ? 0.85 : 1));
       }
-    });
-    // melodia de piano (poucas notas, sempre notas do acorde)
-    [[4.0, 76, 0.36], [4.5, 78, 0.3], [6.0, 81, 0.34], [6.5, 78, 0.28], [12.0, 78, 0.3], [12.5, 76, 0.26],
-     [19.0, 76, 0.32], [19.5, 78, 0.28], [20.5, 81, 0.38], [21.0, 78, 0.34], [21.5, 76, 0.3],
-     [22.5, 83, 0.36], [23.0, 81, 0.32], [23.5, 78, 0.28], [24.5, 79, 0.3], [25.0, 78, 0.28], [25.5, 76, 0.28]]
-      .forEach(([t, m, v]) => piano(t + 0.006, m, v, 0.9, 0.18));
-    // passagem para a sala: prato invertido + piano invertido (Ré5/Lá5) a inchar até 18,0; brilho em oitava alta na sala
-    revCym(18.0, 1.1, 0.05); revPiano(18.0, 74, 0.9, 0.022); revPiano(18.0, 81, 0.7, 0.016);
-    pad(17.9, 26.7, [74, 78, 81], [[17.9, 1800], [19.5, 3500, 'e'], [26.7, 3000]], 0.009, 0.8, 0.6, 0.8);
-    // cauda (27–30): pad de Ré muito suave por baixo da nota final
-    pad(27.0, 30.0, [50, 57, 64, 66], 900, 0.016, 0.4, 1.5, 0.6);
+      if (s === 'fill' && kk === 0) bass(u, c.b, 0.85, 0.15);
+      // arpejo de guitarra em colcheias (delay ping-pong de colcheia pontuada → sensação de semicolcheias)
+      if (kk % 2 === 0 && !(s === 'fill' && kk >= 6)) {
+        const pat = [0, 1, 2, 3, 2, 1, 3, 2][(kk / 2) % 8];
+        guitar(u, c.a[pat] + (s === 'serv' && kk % 4 === 2 ? 12 : 0), ({ drop: 0.55, iso: 0.42, sala: 0.45, serv: 0.58, gal: 0.5, fill: 0.5 }[s]) * (0.9 + 0.2 * rnd(u, 23)), 0.3, pat % 2 ? 0.35 : -0.15);
+      }
+      // stabs de piano no "e" do 2 e do 4
+      if ((s === 'drop' || s === 'serv' || s === 'gal') && (kk === 6 || kk === 14)) roll(u + sw, c.p.slice(1), 0.36, 0.2, 0.5, 0.006);
+    }
+    // melodia de piano (sala e fim dos serviços), notas do acorde
+    BARS.forEach(([a, b, k]) => { if (!((a >= 13 && a < 16) || (a >= 19 && a < 21))) return; const c = CH[k];
+      [[0, 2], [3, 1], [6, 2], [10, 3], [12, 2]].forEach(([st, ix]) => { const t = a + st * 0.125 + (st % 2 ? 0.012 : 0); if (t < b) piano(t, c.a[ix] + 12, 0.3, 0.5, 0.2); }); });
+    // pratos e transições
+    crash(3.0, 1.1); crash(13.0, 1); crash(16.0, 0.6); crash(21.0, 0.6);
+    revCym(12.93, 1.6, 1); clapRoll(12.5, 12.9, 8, 0.15, 0.7);
+    revCym(15.98, 0.9, 0.6);
+    clapRoll(25.5, 25.9, 8, 0.2, 0.8); revCym(25.92, 1.4, 1);
+    // cauda (26–30): pad de Ré e baixo longo por baixo da nota final
+    pad(26.0, 30.0, [50, 57, 64, 66], [[26, 2200], [30, 700, 'e']], 0.01, 0.05, 2.8, 0.6);
+    if (on(26)) bass(26, 38, 1.6, 0.07);
 
     /* ---------- SFX ---------- */
     const X = {
@@ -347,18 +367,7 @@
           send(tone(t, 'sine', f0 * v * r, f0 * v * r * 0.985, d, g * a * 0.6, sBus, 0.0015, pan), tail, dry));
         tone(t, 'sine', 150 * v, 85 * v, 0.09, g * 0.45, sBus, 0.002, pan);
       },
-      // ENCAIXE (assinatura 2): deslize curto da peça → clack de madeira → assenta (micro-ressalto) + corpo grave (impacto #1)
-      snap: (t, g = 1, pan = 0) => {
-        if (!on(t - 0.05)) return;
-        noise(t - 0.05, 0.05, 'bandpass', 900, 1700, 0.05 * g, sBus, 1.5, pan, pan, 0.85);
-        X.knock(t, 0.62 * g, 520, pan, 0.45);
-        X.knock(t + 0.038, 0.2 * g, 575, pan, 0.45);
-        tone(t, 'sine', 110, 52, 0.34, 0.28 * g, sBus, 0.003, pan);
-        send(noise(t, 0.25, 'lowpass', 1500, 200, 0.06 * g, sBus, 0.7, pan, pan, 0.02, 'p'), roomS, 0.6);
-      },
-      // montantes ao fundo: encaixes pequenos, mais sala, pitch e pan variados
-      stud: (t, i = 0) => { const pan = [-0.45, 0.4, -0.15, 0.25][i % 4]; X.knock(t, 0.28 * vary(t, 31, 0.1), 470 * vary(t, 32, 0.06), pan, 0.8, hallS); },
-      // TOQUE (assinatura 1): ponta do dedo no vidro + "tock" tátil + nota curta afinada (Ré6; 2.º toque Mi6) + háptico
+      // TOQUE no ecrã (5,5) e no botão (24,5): ponta do dedo no vidro + "tock" tátil + nota curta afinada (Ré6; 2.º toque Mi6) + háptico
       tap: (t, i = 0, g = 1.8, pan = 0) => {
         if (!on(t)) return; const v = vary(t, 4, 0.02), f = (i % 2 ? 1318.51 : 1174.66) * vary(t, 5, 0.004);
         noise(t, 0.005, 'highpass', 2500 * v, 4200 * v, g * 0.35, sBus, 0.7, pan, pan, 0.2);
@@ -368,24 +377,10 @@
         tone(t, 'sine', 92, 70, 0.05, g * 0.28, sBus, 0.003, pan);
       },
       // swipe da galeria: curto e seco, pan da direita para a esquerda (a galeria avança)
-      swipe: (t, i = 0, g = 2.6) => {
+      swipe: (t, i = 0, g = 4) => {
         if (!on(t)) return; const v = vary(t, 15, 0.03), p0 = i % 2 ? 0.45 : 0.55, p1 = -p0;
         send(noise(t, 0.2, 'bandpass', 1500 * v, 4200 * v, g, sBus, 1.6, p0, p1, 0.35, 'p'), roomS, 0.4);
         noise(t, 0.16, 'bandpass', 700 * v, 900 * v, g * 0.35, sBus, 1.2, p0, p1, 0.4, 'p');
-      },
-      // whoosh do recuo (curto, 0,85 s): o ar "abre" para os lados (duas camadas a divergir) e desce de tom
-      whooshOut: (t, g = 0.8) => {
-        if (!on(t)) return;
-        send(noise(t, 0.85, 'bandpass', 2600, 480, g, sBus, 1.1, 0, -0.5, 0.3, 'p'), roomS, 0.35);
-        send(noise(t + 0.01, 0.85, 'bandpass', 2400, 520, g, sBus, 1.1, 0, 0.5, 0.3, 'p'), roomS, 0.35);
-        noise(t, 0.7, 'lowpass', 600, 180, g * 0.5, sBus, 0.7, 0, 0, 0.3, 'p');
-      },
-      // whoosh da entrada no ecrã: cresce 0,55 s e fecha no instante da entrada (converge para o centro)
-      whooshIn: (t, g = 0.42) => {
-        if (!on(t - 0.55)) return;
-        send(noise(t - 0.55, 0.57, 'bandpass', 420, 3200, g, sBus, 1.2, -0.5, 0, 0.92, 'p'), roomS, 0.35);
-        send(noise(t - 0.54, 0.56, 'bandpass', 460, 3000, g, sBus, 1.2, 0.5, 0, 0.92, 'p'), roomS, 0.35);
-        noise(t, 0.3, 'highpass', 3000, 6000, g * 0.25, sBus, 0.7, 0, 0, 0.05, 'p');
       },
       // fibras da lã de rocha: grãos finos (crepitar seco) a acompanhar o travelling L→R + cama de roçar
       fibers: (t0, t1) => {
@@ -394,42 +389,13 @@
           const u = t0 + L * (k + rnd(t0, 100 + k)) / n, x = (u - t0) / L, r = rnd(u, 101);
           if (!on(u)) continue;
           const f = 3200 + 5000 * rnd(u, 102), env = Math.sqrt(Math.sin(Math.PI * Math.min(1, Math.max(0, x))));
-          noise(u, 0.004 + 0.012 * r, 'bandpass', f, f * 0.9, 0.35 * (0.4 + 0.6 * rnd(u, 103)) * env, sBus, 2.2, -0.7 + 1.4 * x + (rnd(u, 104) - 0.5) * 0.4, -0.7 + 1.4 * x, 0.2);
+          noise(u, 0.004 + 0.012 * r, 'bandpass', f, f * 0.9, 0.6 * (0.4 + 0.6 * rnd(u, 103)) * env, sBus, 2.2, -0.7 + 1.4 * x + (rnd(u, 104) - 0.5) * 0.4, -0.7 + 1.4 * x, 0.2);
         }
-        bed(t0, t1, 'p', 'bandpass', [[t0, 2600], [t1, 3800, 'e']], 0.9, [[t0, 0], [t0 + 0.6, 0.3], [t1 - 0.5, 0.3], [t1, 0]], -0.6, 0.6, sBus, 1.1);
+        bed(t0, t1, 'p', 'bandpass', [[t0, 2600], [t1, 3800, 'e']], 0.9, [[t0, 0], [t0 + 0.6, 0.5], [t1 - 0.5, 0.5], [t1, 0]], -0.6, 0.6, sBus, 1.1);
       },
       // passagem de ar discreta (o travelling): banda larga a varrer L→R
-      airPass: (t, d = 2.6, g = 0.3) => {
+      airPass: (t, d = 2.6, g = 0.5) => {
         bed(t, t + d, 'p', 'bandpass', [[t, 500], [t + d * 0.5, 1250, 'e'], [t + d, 700, 'e']], 0.8, [[t, 0], [t + d * 0.45, g], [t + d, 0]], -0.7, 0.7, sBus, 2.3);
-      },
-      // ROLO NA FITA (assinatura 3): pressão → rolar com textura (rotação ~7 Hz) + grão do adesivo + "stick" → levantar
-      roller: (t0, t1) => {
-        if (t1 <= from) return; const L = t1 - t0, mid = t0 + L * 0.55;
-        const SP = [[0, 0], [0.12, 1], [0.48, 1], [0.55, 0.72], [0.64, 1], [0.86, 0.95], [1, 0]].map(([x, v]) => [t0 + x * L, v]);
-        const spAt = u => { for (let i = 1; i < SP.length; i++) if (u <= SP[i][0]) { const [a, va] = SP[i - 1], [b, vb] = SP[i]; return va + (vb - va) * (u - a) / Math.max(1e-6, b - a); } return 0; };
-        const scale = (pts, k) => pts.map(([u, v]) => [u, v * k]);
-        // pressão inicial: baque mole + adesivo a agarrar
-        if (on(t0)) { tone(t0, 'sine', 160, 95, 0.09, 0.22, sBus, 0.003); noise(t0, 0.035, 'lowpass', 1100, 400, 0.12, sBus, 0.8, 0, 0, 0.1); noise(t0 + 0.01, 0.05, 'bandpass', 1300, 2200, 0.06, sBus, 1.3, 0, 0, 0.2); }
-        // cama do rolar (banda média) com modulação de rotação (LFO cuja frequência segue a velocidade)
-        const rb = bed(t0, t1, 'p', 'bandpass', [[t0, 380], [mid, 520, 'e'], [t1, 420, 'e']], 0.9, scale(SP, 0.22), -0.08, 0.08, sBus, 0.7);
-        if (rb) { const s = Math.max(t0, from), lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.type = 'sine';
-          autom(lfo.frequency, SP.map(([u, v]) => [u, 0.5 + 7 * v])); autom(lg.gain, scale(SP, 0.11)); lfo.connect(lg); lg.connect(rb.e.gain); lfo.start(at(s)); lfo.stop(at(t1 + 0.05)); send(rb.p, roomS, 0.25); }
-        bed(t0, t1, 'b', 'lowpass', [[t0, 170]], 0.7, scale(SP, 0.3), 0, 0, sBus, 1.7);                       // ronco do rolo
-        bed(t0, t1, 'w', 'highpass', [[t0, 2800]], 0.7, scale(SP, 0.017), -0.1, 0.1, sBus, 0.3);              // grão da fita
-        // micro-crepitar do adesivo, densidade proporcional à velocidade
-        for (let u = t0 + 0.04; u < t1 - 0.04; u += 1 / 55) { const r = rnd(u, 120); if (r > spAt(u) * 0.85 || !on(u)) continue;
-          const f = 1400 + 2600 * rnd(u, 121); noise(u, 0.002 + 0.004 * rnd(u, 122), 'bandpass', f, f * 0.95, 0.085 * (0.5 + rnd(u, 123)), sBus, 1.5, (rnd(u, 124) - 0.5) * 0.25, 0, 0.2); }
-        // "stick": a fita agarra e solta (tsk curto) a cada ~0,4 s
-        for (let u = t0 + 0.3, k = 0; u < t1 - 0.3; u += 0.36 + 0.12 * rnd(t0, 130 + k), k++) { if (!on(u)) continue;
-          noise(u, 0.03 + 0.015 * rnd(u, 131), 'bandpass', 1100 * vary(u, 132, 0.08), 1900, 0.11 * spAt(u), sBus, 1.6, 0, 0, 0.12); tone(u, 'triangle', 230, 140, 0.016, 0.05 * spAt(u), sBus, 0.001); }
-        // levantar o rolo: a fita descola um pouco (peel) + clique
-        if (on(t1)) { noise(t1, 0.07, 'bandpass', 2000, 900, 0.09, sBus, 1.4, 0, 0, 0.1); X.knock(t1 + 0.06, 0.08, 640, 0, 0.3); }
-      },
-      // membrana a estender-se: folha macia a desenrolar (banda média, sem corpo de whoosh) + estalidos finos
-      membrane: (t, d = 0.8, g = 2.4) => {
-        if (!on(t)) return;
-        noise(t, d, 'bandpass', 1100, 2300, g * 0.25, sBus, 0.7, -0.3, 0.3, 0.45, 'p');
-        for (let k = 0; k < 14; k++) { const u = t + d * (k + rnd(t, 140 + k)) / 14, f = 3000 + 3000 * rnd(u, 141); noise(u, 0.003, 'bandpass', f, f, g * 0.25 * (0.4 + 0.6 * rnd(u, 142)), sBus, 2, -0.3 + 0.6 * k / 13, -0.3 + 0.6 * k / 13, 0.2); }
       },
       // veio de luz dourado: brilho agudo estreito L→R + 2 parciais (Ré7/Lá7) na sala — não é um whoosh
       glint: (t, d = 0.7, g = 0.16) => {
@@ -437,63 +403,111 @@
         send(noise(t, d, 'bandpass', 6000, 9000, g, sBus, 3, -0.7, 0.7, 0.5), hallS, 0.5);
         [2349.32, 3520].forEach((f, i) => send(tone(t + 0.1 + i * 0.12, 'sine', f, f, 0.9, g * 0.12, sBus, 0.05, -0.3 + 0.6 * i), hallS, 0.8));
       },
-      // telemóvel volta / recua (22, 26): assentar discreto (baque de feltro + ar grave curto) — regra: sem whoosh
+      // telemóvel volta / recua (se o vídeo marcar): assentar discreto (baque de feltro + ar grave curto) — regra: sem whoosh
       settle: (t, i = 0, g = 0.2) => {
         if (!on(t)) return; const v = vary(t, 150, 0.04);
         tone(t + 0.12, 'sine', 120 * v, 78 * v, 0.14, g * 0.45, sBus, 0.006);
         noise(t, 0.35, 'lowpass', 500, 220, g * 0.25, sBus, 0.7, i % 2 ? -0.2 : 0.2, 0, 0.6, 'p');
       },
-      // exterior (sala): vento leve nas árvores (2 bandas L/R com rajadas por hash) + folhas + pássaros discretos
-      outdoor: (t0, t1 = DUR) => {
-        const env = [[t0, 0], [t0 + 0.8, 1], [22.0, 1], [22.6, 0.5], [26.5, 0.5], [27.4, 0.8], [29.0, 0.8], [29.95, 0]];
-        const envAt = u => { for (let i = 1; i < env.length; i++) if (u <= env[i][0]) { const [a, va] = env[i - 1], [b, vb] = env[i]; return va + (vb - va) * (u - a) / Math.max(1e-6, b - a); } return 0; };
-        const gust = (ch, base) => { const pts = []; for (let u = t0; u <= t1 + 1e-6; u += 0.6) pts.push([u, base * envAt(u) * (0.55 + 0.45 * rnd(u, 200 + ch))]); pts.push([t1, 0]); return pts; };
-        bed(t0, t1, 'p', 'bandpass', [[t0, 380]], 0.6, gust(0, 0.45), -0.6, -0.5, sBus, 0.4);
-        bed(t0, t1, 'p', 'bandpass', [[t0, 760]], 0.5, gust(1, 0.34), 0.55, 0.6, sBus, 3.1);
-        bed(t0, t1, 'w', 'bandpass', [[t0, 5200]], 0.6, gust(2, 0.075), 0.3, 0.2, sBus, 0.9);
-        [[0.7, -0.6, 1], [1.55, -0.55, 0.7], [2.9, 0.65, 0.8], [3.4, 0.7, 0.55], [6.8, -0.4, 0.4], [10.3, 0.5, 0.45], [11.1, 0.45, 0.35]]
-          .forEach(([d, pan, a], i) => X.bird(t0 + d, pan, 0.14 * a, i));
-      },
-      bird: (t, pan, g, i) => {
-        const n = 2 + Math.floor(rnd(t, 210) * 3), base = 3000 + 1400 * rnd(t, 211);
-        for (let k = 0, u = t; k < n; k++) {
-          const len = 0.05 + 0.04 * rnd(u, 212), f0 = base * (1 + 0.15 * rnd(u, 213)), f1 = f0 * (rnd(u, 214) < 0.5 ? 1.3 : 0.78);
-          if (on(u)) { send(tone(u, 'sine', f0, f1, len, g, sBus, 0.008, pan), hallS, 0.25); tone(u, 'sine', f0 * 2, f1 * 2, len * 0.6, g * 0.08, sBus, 0.008, pan); }
-          u += len + 0.04 + 0.06 * rnd(u, 215); }
-      },
-      // 18,0: a música abre — florescer grave suave (impacto #2, sem ataque)
+      // 13,0: a música abre na sala — florescer grave suave (impacto #2, sem ataque)
       bloom: (t) => { if (!on(t)) return; tone(t, 'sine', 73.42, 71.5, 1.6, 0.2, sBus, 0.04); send(noise(t, 1.2, 'lowpass', 900, 250, 0.03, sBus, 0.7, -0.3, 0.3, 0.1, 'p'), hallS, 0.5); },
-      // 27,0: nota final curta (piano Ré, abafado aos 0,9 s) + harmónico de guitarra Ré6 + linha dourada + florescer (impacto #3)
+      // 26,0: nota final curta (piano Ré, abafado aos 0,9 s) + harmónico de guitarra Ré6 + linha dourada + florescer (impacto #3)
       finale: (t) => {
         if (!on(t)) return;
-        roll(t, [50, 57, 66, 74], 0.6, 0.9, 0.5, 0.012, sBus, hallS, 0.85);
+        roll(t, [50, 57, 66, 74], 0.45, 0.9, 0.5, 0.012, sBus, hallS, 0.85);
         send(tone(t + 0.04, 'sine', 1174.66, 1174.66, 2.4, 0.04, sBus, 0.004, 0.15), hallS, 1);
         tone(t + 0.04, 'sine', 2349.32, 2349.32, 0.5, 0.006, sBus, 0.004, 0.15);
         send(noise(t, 0.7, 'bandpass', 5000, 9000, 0.03, sBus, 2, -0.6, 0.6, 0.3), hallS, 0.5);
-        tone(t, 'sine', 73.42, 72, 1.8, 0.2, sBus, 0.02);
+        tone(t, 'sine', 73.42, 72, 1.8, 0.13, sBus, 0.02);
+      },
+      // ESPAÇO (0 → aterragem): drone subgrave (Ré1 · Ré2 · Lá2) + riser (ruído e serras a subir) + cintilar de estrelas
+      espaco: (t0, tl) => {
+        const end = tl - 0.07; if (end <= from) return; const s = Math.max(t0, from);
+        [[36.71, 0.12], [73.42, 0.04], [110.0, 0.008]].forEach(([f, g]) => {
+          const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f; const e = ctx.createGain();
+          autom(e.gain, [[t0, 0], [t0 + 0.7, g], [end - 0.04, g * 1.25], [end, 0]]); o.connect(e); e.connect(sBus); o.start(at(s)); o.stop(at(end + 0.05)); });
+        bed(t0 + 0.2, end, 'p', 'bandpass', [[t0 + 0.2, 320], [end, 6200, 'e']], 1.3, [[t0 + 0.2, 0], [t0 + (end - t0) * 0.6, 0.035], [end - 0.02, 0.14], [end, 0]], -0.3, 0.3, sBus, 0.5);
+        [-0.3, 0.3].forEach((pn, i) => {
+          const o = ctx.createOscillator(); o.type = 'sawtooth'; o.detune.value = i ? 6 : -6; autom(o.frequency, [[t0 + 0.4, 146.83], [end, 293.66, 'e']]);
+          const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; autom(lp.frequency, [[t0 + 0.4, 400], [end, 3200, 'e']]);
+          const e = ctx.createGain(); autom(e.gain, [[t0 + 0.4, 0], [end - 0.02, 0.014], [end, 0]]); const p = ctx.createStereoPanner(); p.pan.value = pn;
+          o.connect(lp); lp.connect(e); e.connect(p); p.connect(sBus); send(p, hallS, 0.3); o.start(at(Math.max(t0 + 0.4, from))); o.stop(at(end + 0.05)); });
+        for (let k = 0; k < 16; k++) { const u = t0 + 0.05 + (tl - 0.5 - t0) * rnd(t0, 300 + k); if (!on(u)) continue;
+          const f = mtof([86, 88, 90, 93, 95, 98][Math.floor(rnd(u, 301) * 6)]), r = rnd(u, 302);
+          send(tone(u, 'sine', f, f, 0.2 + 0.3 * r, 0.012 * (0.4 + 0.6 * rnd(u, 303)), sBus, 0.004, rnd(u, 304) * 1.6 - 0.8), hallS, 0.8); }
+      },
+      // ÓRBITA (1,0): whoosh ascendente, pan L→R
+      orbita: (t, g = 0.45) => {
+        if (!on(t)) return;
+        send(noise(t, 0.8, 'bandpass', 300, 4000, g, sBus, 1.2, -0.5, 0.3, 0.7, 'p'), roomS, 0.35);
+        send(noise(t + 0.01, 0.8, 'bandpass', 330, 3600, g, sBus, 1.2, -0.3, 0.5, 0.7, 'p'), roomS, 0.35);
+        noise(t, 0.6, 'lowpass', 200, 700, g * 0.4, sBus, 0.7, 0, 0, 0.6, 'p');
+      },
+      // NUVENS (1,8–2,6): vento com filtro a abrir + 2 camadas de nuvem (rajadas que passam) + clarão suave
+      nuvens: (t0, t1, g = 0.5) => {
+        const L = Math.max(0.3, t1 - t0);
+        bed(t0, t1 + 0.25, 'p', 'bandpass', [[t0, 350], [t1, 2600, 'e'], [t1 + 0.25, 1800, 'e']], 0.7, [[t0, 0], [t0 + 0.15, 0.45 * g], [t1 - 0.1, 0.6 * g], [t1 + 0.25, 0]], -0.3, 0.3, sBus, 3.3);
+        [[0.02, -0.6, 0.6], [0.5, 0.6, -0.6]].forEach(([x, p0, p1]) => { const u = t0 + L * x; if (on(u)) send(noise(u, 0.35, 'lowpass', 500, 4500, 0.5 * g, sBus, 0.7, p0, p1, 0.35, 'p'), roomS, 0.3); });
+        const uf = t0 + L * 0.55; if (on(uf)) send(noise(uf, 0.3, 'highpass', 4000, 7000, 0.1 * g, sBus, 0.7, 0, 0, 0.3), hallS, 0.6);
+      },
+      // ATERRAGEM (3,0 = drop): impacto suave e quente com sub (impacto grave #1), corpo, micro-shake e cauda
+      aterragem: (t, g = 1) => {
+        if (!on(t)) return;
+        tone(t, 'sine', 92, 36, 1.5, 0.75 * g, sBus, 0.006);
+        tone(t, 'triangle', 190, 70, 0.14, 0.22 * g, sBus, 0.003);
+        send(noise(t, 0.5, 'lowpass', 1600, 140, 0.35 * g, sBus, 0.7, -0.3, 0.3, 0.02, 'p'), roomS, 0.7);
+        send(noise(t, 1.8, 'lowpass', 3000, 600, 0.06 * g, sBus, 0.6, -0.5, 0.5, 0.03, 'p'), hallS, 1);
+        [0.09, 0.17].forEach((d, i) => tone(t + d, 'sine', 70 - 8 * i, 50, 0.12, 0.12 * g * (1 - 0.4 * i), sBus, 0.004)); // micro-shake
+      },
+      // ENCAIXE de madeira nos cortes (6,5–10): deslize curto → clack → micro-ressalto; pitch a variar por corte, corpo leve (sem sub)
+      encaixe: (t, i = 0, g = 1.15) => {
+        if (!on(t - 0.05)) return; const f0 = [520, 585, 470, 640, 545][i % 5] * vary(t, 33, 0.02), pan = [-0.15, 0.15, -0.25, 0.25][i % 4];
+        noise(t - 0.05, 0.05, 'bandpass', 900, 1700, 0.05 * g, sBus, 1.5, pan, pan, 0.85);
+        X.knock(t, 0.62 * g, f0, pan, 0.45);
+        X.knock(t + 0.038, 0.2 * g, f0 * 1.1, pan, 0.45);
+        tone(t, 'sine', 160, 85, 0.12, 0.16 * g, sBus, 0.003, pan);
+      },
+      // POPS dos serviços (16,5 · 17,5 · 18,5): cada um um grau acima (Ré5 → Mi5 → Fá#5), "pop" + corpo de vidro quente + mola
+      pop: (t, i = 0, g = 2.2) => {
+        if (!on(t)) return; const f = mtof([74, 76, 78, 79, 81, 83][Math.min(i, 5)]), pan = [-0.25, 0, 0.25][i % 3];
+        tone(t, 'sine', f * 1.9, f, 0.05, 0.22 * g, sBus, 0.002, pan);
+        noise(t, 0.008, 'bandpass', 3500, 3000, 0.12 * g, sBus, 1, pan, pan, 0.2);
+        send(tone(t + 0.01, 'sine', f, f, 0.6, 0.12 * g, sBus, 0.004, pan), hallS, 0.5);
+        tone(t + 0.01, 'triangle', f * 2, f * 2, 0.25, 0.025 * g, sBus, 0.004, pan);
+        tone(t + 0.01, 'sine', f * 2.76, f * 2.76, 0.12, 0.012 * g, sBus, 0.004, pan);
+        tone(t, 'sine', f / 2, f / 2 * 0.9, 0.12, 0.08 * g, sBus, 0.004, pan);
+        tone(t + 0.09, 'sine', f * 1.3, f, 0.04, 0.05 * g, sBus, 0.002, pan);   // overshoot da mola
+      },
+      // REGRESSO dos cartões ao ecrã (20,3): whoosh curto a descer e a convergir + "tuck" ao entrar
+      regresso: (t, g = 1.5) => {
+        if (!on(t)) return;
+        send(noise(t, 0.42, 'bandpass', 3200, 500, g, sBus, 1.2, -0.5, 0, 0.4, 'p'), roomS, 0.35);
+        send(noise(t + 0.01, 0.42, 'bandpass', 3000, 540, g, sBus, 1.2, 0.5, 0, 0.4, 'p'), roomS, 0.35);
+        tone(t + 0.4, 'sine', 130, 85, 0.1, 0.2, sBus, 0.004);
       },
     };
 
     const { by: C } = resolveCues();
     const g0 = k => (C[k] || []);
-    g0('madeira').forEach(t => X.knock(t, 0.5, 380));
-    g0('recuo').forEach(t => X.whooshOut(t));
-    g0('ecra').forEach(t => X.whooshIn(t));
+    const land = g0('aterragem')[0] ?? 3.0;
+    g0('espaco').forEach((t, i) => { if (i === 0 && t < land) X.espaco(t, land); });
+    g0('orbita').forEach(t => X.orbita(t));
+    g0('nuvens').forEach((t, i) => X.nuvens(t, Math.max(t + 0.3, g0('nuvens-fim')[i] ?? Math.min(t + 0.8, land - 0.1))));
+    g0('aterragem').forEach((t, i) => X.aterragem(t, i ? 0.6 : 1));
     g0('toque').forEach((t, i) => X.tap(t, i));
-    g0('encaixe').forEach((t, i) => X.snap(t, i === 0 ? 1.35 : 0.9));
-    g0('montante').forEach((t, i) => X.stud(t, i));
-    const rolo0 = g0('rolo')[0] ?? 14.5;
-    const fibEnd = (i, t, a) => g0('fibras-fim')[i] ?? Math.max(t + 0.5, Math.min(a[i + 1] ?? Infinity, rolo0) - 0.1);
+    g0('encaixe').forEach((t, i) => X.encaixe(t, i));
+    const luz0 = g0('luz')[0] ?? 13;
+    const fibEnd = (i, t, a) => g0('fibras-fim')[i] ?? Math.max(t + 0.5, Math.min(a[i + 1] ?? Infinity, luz0) - 0.1);
     g0('fibras').forEach((t, i, a) => X.fibers(t, fibEnd(i, t, a)));
-    const fib1 = g0('fibras').length ? fibEnd(0, g0('fibras')[0], g0('fibras')) : rolo0;
+    const fib1 = g0('fibras').length ? fibEnd(0, g0('fibras')[0], g0('fibras')) : luz0;
     g0('ar').forEach(t => X.airPass(t, Math.max(0.6, Math.min(2.6, fib1 - t - 0.2))));
-    g0('membrana').forEach(t => X.membrane(t));
     g0('luz').forEach(t => X.glint(t));
+    X.bloom(13.0);                                                  // impacto grave #2: a música abre na sala (grelha)
+    g0('pop').forEach((t, i) => X.pop(t, i));
+    g0('regresso').forEach(t => X.regresso(t));
     g0('assentar').forEach((t, i) => X.settle(t, i));
-    g0('rolo').forEach((t, i) => X.roller(t, Math.max(t + 0.6, g0('rolo-fim')[i] ?? t + 3.25)));
-    g0('exterior').forEach((t, i) => { if (i === 0) { X.outdoor(t, DUR); X.bloom(t); } });
     g0('swipe').forEach((t, i) => X.swipe(t, i));
-    g0('final').forEach((t, i) => { if (i === 0) X.finale(t); });
+    g0('final').forEach((t, i) => { if (i === 0) X.finale(t); });   // impacto grave #3
   };
 
   /* ---------- masterização offline (−14 LUFS integrados, true peak ≤ −1,5 dBTP) ---------- */
