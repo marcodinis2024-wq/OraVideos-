@@ -28,7 +28,7 @@ body{font-family:var(--txt);color:var(--cream);-webkit-font-smoothing:antialiase
 .fc{position:absolute;left:0;top:0;backface-visibility:hidden;background-repeat:repeat}
 .fc>i{position:absolute;inset:0;display:block;background-repeat:repeat}
 .wlight{position:absolute;inset:0;pointer-events:none}
-.sweep{position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;background:linear-gradient(100deg,rgba(255,200,130,0) 38%,rgba(255,206,140,.95) 50%,rgba(255,200,130,0) 62%) no-repeat;background-size:300% 100%}
+.sweep{position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,rgba(255,200,130,0) 38%,rgba(255,206,140,.42) 50%,rgba(255,200,130,0) 62%) no-repeat;background-size:300% 100%}
 #motes{position:absolute;left:0;top:0;pointer-events:none}
 
 /* ---------- telemóvel ---------- */
@@ -62,7 +62,7 @@ body{font-family:var(--txt);color:var(--cream);-webkit-font-smoothing:antialiase
 
 /* ---------- texto ---------- */
 #scrim{background:linear-gradient(180deg,rgba(11,10,8,.82) 0,rgba(11,10,8,.55) 330px,rgba(11,10,8,.18) 620px,rgba(11,10,8,0) 780px)}
-.tt{position:absolute;left:70px;right:70px;top:232px;text-align:center;font-family:var(--disp);font-weight:700;font-size:88px;line-height:.98;letter-spacing:-.03em;color:var(--cream);display:none;text-shadow:0 2px 30px rgba(11,10,8,.35)}
+.tt{position:absolute;left:120px;right:120px;top:232px;text-align:center;font-family:var(--disp);font-weight:700;font-size:94px;line-height:.98;letter-spacing:-.03em;color:var(--cream);display:none;text-shadow:0 2px 30px rgba(11,10,8,.35)}
 .tt.hook{font-weight:900;font-size:98px;letter-spacing:-.035em}
 .tt em{font-style:normal;color:var(--gold2)}
 .tt .w{display:inline-block;will-change:transform,opacity}
@@ -73,9 +73,9 @@ body{font-family:var(--txt);color:var(--cream);-webkit-font-smoothing:antialiase
 #uline{position:absolute;left:250px;top:1478px;width:580px;height:4px;background:linear-gradient(120deg,#C9A24B,#E8C468);box-shadow:0 0 18px rgba(232,196,104,.45);transform-origin:50% 50%;display:none}
 #seal{position:absolute;left:585px;top:615px;width:400px;height:400px;border-radius:50%;background:rgba(11,10,8,.58);box-shadow:inset 0 0 0 1.5px rgba(245,240,228,.14),inset 0 1px 0 rgba(245,240,228,.14),0 30px 70px -26px rgba(0,0,0,.8);display:none}
 #seal img{position:absolute;left:25px;top:25px;width:350px;height:350px}
-#seal .gl{position:absolute;left:25px;top:25px;width:350px;height:350px;background:linear-gradient(120deg,rgba(255,240,200,0) 40%,rgba(255,240,200,.85) 50%,rgba(255,240,200,0) 60%) no-repeat;background-size:300% 100%;-webkit-mask:url(../../assets/clientes/timberline/marca/timberline-logo-source.png) center/contain no-repeat;mask:url(../../assets/clientes/timberline/marca/timberline-logo-source.png) center/contain no-repeat;mix-blend-mode:screen}
-#veio{position:absolute;left:-600px;top:-200px;width:900px;height:2400px;background:linear-gradient(90deg,rgba(201,162,75,0),rgba(201,162,75,.35) 35%,rgba(255,226,150,.85) 50%,rgba(232,196,104,.35) 65%,rgba(232,196,104,0));filter:blur(30px);mix-blend-mode:screen;display:none}
-#grain{position:absolute;inset:-60px;pointer-events:none;opacity:.045;mix-blend-mode:overlay;
+#seal .gl{position:absolute;left:25px;top:25px;width:350px;height:350px;background:linear-gradient(120deg,rgba(255,240,200,0) 40%,rgba(255,240,200,.85) 50%,rgba(255,240,200,0) 60%) no-repeat;background-size:300% 100%;-webkit-mask:url(../../assets/clientes/timberline/marca/timberline-logo-source.png) center/contain no-repeat;mask:url(../../assets/clientes/timberline/marca/timberline-logo-source.png) center/contain no-repeat}
+#veio{position:absolute;left:-600px;top:-200px;width:900px;height:2400px;background:linear-gradient(90deg,rgba(201,162,75,0),rgba(201,162,75,.35) 35%,rgba(255,226,150,.85) 50%,rgba(232,196,104,.35) 65%,rgba(232,196,104,0));opacity:.8;display:none}
+#grain{position:absolute;inset:-60px;pointer-events:none;opacity:.035;
  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 #vig{pointer-events:none;background:radial-gradient(ellipse at 50% 46%,rgba(0,0,0,0) 58%,rgba(5,4,2,.34) 100%)}
 
@@ -136,7 +136,7 @@ body.export #ui{display:none}
   <div id="seal"><img src="../../assets/clientes/timberline/marca/timberline-logo-source.png" alt="Timberline · Construção Wood Frame"><div class="gl"></div></div>
   <div class="tt hook" id="T0">O que há por trás desta <em>parede?</em></div>
   <div class="tt" id="T1">O novo site da <em>Timberline</em></div>
-  <div class="tt" id="T2">Estrutura <em>Wood Frame</em></div>
+  <div class="tt" id="T2">Estrutura <em>Wood Frame</em></div>
   <div class="tt" id="T3">Isolamento entre <em>montantes</em></div>
   <div class="tt" id="T4">Barreira de vapor <em>selada</em></div>
   <div class="tt" id="T5">Da estrutura ao <em>conforto</em></div>
@@ -264,11 +264,10 @@ function layer(f, css) { return el('i', '', f, css); }
 function makeWall(host, opts = {}) {
   const W = { host, cam: el('div', 'wcam', host), studs: [], wools: [] };
   const cam = W.cam;
-  // painel OSB (contraventamento) ao fundo da cavidade
-  const backW = NS * CC + 3000;
-  W.back = face(cam, backW, WH, `translate3d(${(NS - 1) * CC / 2}px,0,${-SD}px)`, TX.osb, '768px 768px');
-  const bx0 = (NS - 1) * CC / 2 - backW / 2, bpx = (((SW / 2 - bx0) % CC) + CC) % CC;
-  layer(W.back, `background:linear-gradient(90deg,rgba(15,10,4,.82) 0,rgba(15,10,4,.6) 300px,rgba(15,10,4,.3) 470px,rgba(15,10,4,.3) ${BAY}px,rgba(15,10,4,.82) ${BAY}px) ${bpx}px 0/${CC}px 100% repeat-x`);
+  // painel OSB (contraventamento) ao fundo de cada vão, com a sombra projetada pelo montante à esquerda
+  W.backs = [];
+  for (let j = 0; j < NS - 1; j++) { const bk = face(cam, BAY, WH, `translate3d(${(j + .5) * CC}px,0,${-SD}px)`, TX.osb, '768px 768px'); bk.style.backgroundPosition = `${-j * 310}px 0`;
+    layer(bk, 'background:linear-gradient(90deg,rgba(15,10,4,.82) 0,rgba(15,10,4,.6) 300px,rgba(15,10,4,.3) 470px,rgba(15,10,4,.3) 90%,rgba(15,10,4,.5))'); W.backs.push(bk); }
   for (let i = 0; i < NS; i++) {
     const x = i * CC, s = {};
     s.left = face(cam, SD, WH, `translate3d(${x - SW / 2}px,0,${-SD / 2}px) rotateY(-90deg)`, TX.woodS, `${SD}px ${WH}px`);
@@ -315,7 +314,7 @@ function makeWall(host, opts = {}) {
       <div style="position:absolute;left:250px;top:10px;width:22px;height:60px;border-radius:8px;background:linear-gradient(90deg,#5a5b60,#d8dade,#6a6b70)"></div>`;
     W.rollStripe = W.roll.querySelector('.rl i');
   }
-  W.warm = el('div', 'wlight', host, 'background:linear-gradient(90deg,rgba(255,170,85,.20),rgba(255,170,85,.06) 45%,rgba(0,0,0,0) 70%,rgba(5,3,1,.35));mix-blend-mode:screen');
+  W.warm = el('div', 'wlight', host, 'background:linear-gradient(90deg,rgba(255,170,85,.20),rgba(255,170,85,.06) 45%,rgba(0,0,0,0) 70%,rgba(5,3,1,.35))');
   W.dark = el('div', 'wlight', host, 'background:radial-gradient(ellipse 80% 70% at 35% 45%,rgba(0,0,0,0) 45%,rgba(6,4,2,.55) 100%)');
   W.sweep = el('div', 'sweep', host, 'opacity:0');
   return W;
@@ -324,7 +323,8 @@ function makeWall(host, opts = {}) {
 function wallSet(W, o) {
   W.cam.style.transform = `translateZ(${o.z}px) rotateY(${o.ry}deg) rotateX(${o.rx || 0}deg) translate3d(${-o.cx}px,${-(o.cy || 0)}px,0)`;
   const fs = o.focus ?? 0; // 0 = madeira nítida, 1 = fibras nítidas
-  W.studs.forEach((s, i) => {
+  const [va, vb] = o.vis || [0, NS - 1];
+  W.studs.forEach((s, i) => { const v = i >= va && i <= vb ? 'visible' : 'hidden'; set(s.front, 'visibility', v); set(s.left, 'visibility', v); set(s.right, 'visibility', v);
     s.fb.style.opacity = (fs * .9).toFixed(3);
     const sx = i * CC - SW / 2; const g = o.glint ? Math.exp(-Math.pow((o.glint.x - sx) / 160, 2)) * o.glint.a : 0;
     s.sp.style.opacity = (.10 + g).toFixed(3);
@@ -332,7 +332,8 @@ function wallSet(W, o) {
   W.wools.forEach((w, j) => {
     const z = o.woolZ ? o.woolZ(j) : 0; const rec = -z;
     w.f.style.transform = `translate3d(${w.x}px,0,${z.toFixed(1)}px)` + (w.flip ? ' rotateZ(180deg)' : '');
-    w.f.style.visibility = z < -SD + 4 ? 'hidden' : 'visible';
+    const inV = j >= va && j < vb;
+    set(w.f, 'visibility', inV && z > -SD + 4 ? 'visible' : 'hidden'); set(W.backs[j], 'visibility', inV && z < -2 ? 'visible' : 'hidden');
     w.fb.style.opacity = ((1 - fs) * .92).toFixed(3);
     const sw = 18 + rec * 1.45;   // sombra projetada pelo montante à esquerda
     w.sh.style.background = `linear-gradient(${w.flip ? 270 : 90}deg,rgba(14,9,3,${(.55 + rec / 800).toFixed(3)}) 0,rgba(14,9,3,${(.35 + rec / 1200).toFixed(3)}) ${sw * .75}px,rgba(14,9,3,.06) ${sw + 40}px,rgba(14,9,3,.04) ${BAY - 60}px,rgba(14,9,3,.22) ${BAY}px)`;
@@ -360,7 +361,7 @@ for (let i = 0; i < 6; i++) { const c = el('div', 'card', $('#cards'), `top:${45
 
 /* ---------------- títulos (palavra a palavra) ---------------- */
 document.querySelectorAll('.tt').forEach(tt => {
-  const walk = n => { [...n.childNodes].forEach(c => { if (c.nodeType === 3) { const fr = document.createDocumentFragment(); c.textContent.split(/(\s+)/).forEach(p => { if (!p) return; if (/^\s+$/.test(p)) fr.appendChild(document.createTextNode(' ')); else { const s = document.createElement('span'); s.className = 'w'; s.textContent = p; fr.appendChild(s); } }); c.replaceWith(fr); } else if (c.nodeType === 1 && !c.classList.contains('w')) walk(c); }); };
+  const walk = n => { [...n.childNodes].forEach(c => { if (c.nodeType === 3) { const fr = document.createDocumentFragment(); c.textContent.split(/( +)/).forEach(p => { if (!p) return; if (/^ +$/.test(p)) fr.appendChild(document.createTextNode(' ')); else { const s = document.createElement('span'); s.className = 'w'; s.textContent = p; fr.appendChild(s); } }); c.replaceWith(fr); } else if (c.nodeType === 1 && !c.classList.contains('w')) walk(c); }); };
   walk(tt);
 });
 function title(id, t, a, b, o = {}) {
@@ -395,7 +396,7 @@ window.__beforeShot = async () => {
 
 /* ---------------- telemóvel ---------------- */
 const phone = $('#phone');
-for (let k = 8; k >= 1; k--) { const e = el('div', 'edge', null, `transform:translateZ(${-k * 11}px)`); phone.insertBefore(e, phone.firstChild); }
+for (let k = 3; k >= 1; k--) { const e = el('div', 'edge', null, `transform:translateZ(${-k * 28}px)`); phone.insertBefore(e, phone.firstChild); }
 function phoneSet(o) {
   const s = o.s, ry = o.ry || 0, rx = o.rx || 0;
   phone.style.transform = `translate3d(${(o.cx - 584).toFixed(1)}px,${(o.cy - 1214).toFixed(1)}px,0) rotateY(${ry.toFixed(3)}deg) rotateX(${rx.toFixed(3)}deg) scale3d(${s.toFixed(4)},${s.toFixed(4)},${s.toFixed(4)})`;
@@ -439,7 +440,7 @@ function render(t) {
       // câmara interna da parede: macro na aresta do montante, recua com o telemóvel
       const q0 = eio(P(t, 0, 1.5)), q1 = eio(P(t, 1.5, 3.0));
       const z = L(L(860, 940, q0), 60, q1);
-      wallSet(WA, { z, ry: L(30, 24, q1), cx: 3 * CC - SW / 2 + L(-60, 200, q1), cy: L(-80, 0, q1), focus: L(.3, .85, P(t, .2, 2.4)), woolZ: () => -40,
+      wallSet(WA, { z, ry: L(30, 24, q1), cx: 3 * CC - SW / 2 + L(-60, 200, q1), cy: L(-80, 0, q1), focus: L(.3, .85, P(t, .2, 2.4)), woolZ: () => -40, vis: [1, 5],
         sweepA: .9 * (1 - P(t, 2.4, 3.0)), sweep: P(t, .1, 2.6), glint: { x: 3 * CC - SW / 2 - 400 + 1000 * P(t, 0, 1.0), a: .55 } });
       // pg1 (site) por cima, na batida 3,0
       set($('#wallA'), 'opacity', (1 - eo(P(t, 2.85, 3.1))).toFixed(3));
@@ -479,7 +480,7 @@ function render(t) {
   if (t >= 11 && t < 13.5) {
     const q = eio(P(t, 11.0, 13.5));
     const cx = L(1.6 * CC, 2.9 * CC, q);
-    wallSet(WB, { z: -700, ry: 46, cx, cy: -60, focus: eio(P(t, 11.5, 13.1)),
+    wallSet(WB, { z: -700, ry: 46, cx, cy: -60, vis: [0, 7], focus: eio(P(t, 11.5, 13.1)),
       woolZ: j => { const t0 = 11.15 + (j - 1) * .42; return L(-SD + 2, 0, spring(t - t0, .7, .9)); },
       memA: 0, memX: 2000, rollY: -3000, tapeA: 0, rollA: 0 });
     scrimA = 1; motesA = 1; motesDx = q * 260;
@@ -492,7 +493,7 @@ function render(t) {
     const qz = eio(P(t, 14.5, 18.0));
     const mq = eo(P(t, 14.5, 15.35));
     const rq = eio(P(t, 15.0, 17.0)), rollY = t < 17 ? L(-900, 420, rq) : L(420, 1250, ei(P(t, 17.0, 17.45)));
-    wallSet(WB, { z: L(640, 760, qz), ry: 12, cx: 4 * CC + 10, cy: 0, focus: .8, woolZ: () => 0,
+    wallSet(WB, { z: L(640, 760, qz), ry: 12, cx: 4 * CC + 10, cy: 0, focus: .8, woolZ: () => 0, vis: [3, 5],
       memA: 1, memX: L(1500, 0, mq), rollY, tapeA: t < 15 ? 0 : 1, rollA: t < 17.45 ? clamp(P(t, 14.95, 15.05)) : 0,
       tapeSpA: .9 * clamp(P(t, 17.25, 17.45)) * (1 - P(t, 17.85, 18)), tapeSp: P(t, 17.25, 17.95) });
     scrimA = 1; motesA = .7;
