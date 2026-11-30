@@ -53,3 +53,40 @@ Formato:
 2. **Logótipo** da Timberline (SVG ou PNG transparente) e, se existirem, a fonte e as cores oficiais.
 3. **Fotos/vídeo reais** de obra e da sala ou moradia acabada (opcional, mas preferido nos segmentos 7–11 s e 18–22 s). Sem elas, a sala vem de banco de imagens, identificada internamente como ilustrativa.
 4. **Confirmação** da linha de benefício (§2, ponto 6), se a quiserem incluir.
+
+## 6. Atualização depois de ler o site real (timberline.pt)
+
+**Material do cliente.** O site tem 13 filmes próprios (`assets/clientes/timberline/filmes/`, 10 s cada, em versão 1920×1080 e em retrato 810×1080):
+- fundação, estrutura, contraventamento, isolamento, fachada, conforto, acabamentos;
+- casa, entrada, sala-cozinha, quartos, suite, final.
+
+Há ainda uma galeria de 6 fotos de projetos, o logótipo (PNG de 500 px) e 5 ícones do sistema.
+
+**Decisão de imagem: 3D em código + filmes do cliente.**
+
+| Momento | Material |
+|---|---|
+| 07–11 s (estrutura) | `film-02-estrutura` / `film-03-contraventamento`, com a mesma linguagem visual do site |
+| 11–14,5 s (isolamento) | parede 3D (lã de rocha entre montantes) + `film-04-isolamento` no final do travelling |
+| 14,5–18 s (selagem) | só a parede 3D: não há filme desse pormenor |
+| 18–22 s (sala) | `film-10-sala-cozinha` / `film-06-conforto` |
+| 26–30 s (fecho) | `film-13-final` em fundo desfocado |
+| Gancho | macro da parede 3D com o mesmo look quente dos filmes |
+
+**Factos do site, para não errarmos no texto:**
+- **Isolamento:** "Fibra de madeira + lã de rocha · Euroclasse A1"; a lã de rocha fica no miolo das paredes. "Isolamento entre montantes" e o visual de lã de rocha estão corretos.
+- **Estanqueidade:**
+  - o site fala em "membranas betuminosas aplicadas por fusão térmica" (cobertura) e "barreiras de vapor inteligentes";
+  - a fita com rolo **não aparece no site**, mas a selagem de juntas da barreira de vapor é prática corrente;
+  - proposta de texto: **"Barreira de vapor selada"** (mais fiel) em vez de "Selagem das juntas". A confirmar.
+- **Benefícios** (texto do próprio site): "Sustentabilidade · Eficiência Energética · Durabilidade · Rapidez de Construção". Usar dois deles no plano de 22–26 s.
+- **Botão de contacto real:** "Falar Connosco", e não "Iniciar Conversa". Usamos o rótulo real.
+- **Projetos:** a secção chama-se "Casas Timberline.", com 6 imagens de "Moradia Wood Frame".
+
+**Marca observada no site:**
+- logótipo dourado em selo circular com casa e "TIMBERLINE · Construção Wood Frame";
+- fundos escuros quentes e dourado (#d4af5a, aproximado);
+- tipografia:
+  - Cabinet Grotesk 700/900 nos títulos (servida pela fontshare, bloqueada neste ambiente);
+  - Inter Tight no texto;
+  - JetBrains Mono em kickers e etiquetas.
