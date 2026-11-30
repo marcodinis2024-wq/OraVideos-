@@ -1,0 +1,176 @@
+{
+  "nome": "Timberline",
+  "assinatura": "Construção Wood Frame",
+  "linhaDeCampanha": "Construímos hoje os lares de amanhã.",
+  "linhaDoReel": "Entre na casa antes de ela existir. (guião do cliente, briefing/09-timberline-reel.md)",
+  "setor": "Construção de moradias em Wood Frame (estrutura em madeira lamelada colada), projeto à medida e chave na mão",
+  "site": "https://timberline.pt/",
+  "publico": "Famílias e particulares que querem construir moradia própria com eficiência energética, durabilidade e prazo curto (perfil a confirmar com o cliente)",
+  "versao": "1 · 30 nov 2026 · medido no site real com getComputedStyle (variáveis :root --tl-*) e no PNG do logótipo com canvas",
+
+  "cores": {
+    "primaria":   { "nome": "Dourado Timberline", "token": "tl-gold-1", "hex": "#C9A24B", "rgb": [201, 162, 75], "origem": "site, variável --tl-gold-1 (exato)", "papel": "identidade: início do gradiente dourado, filetes, contornos de vidro, ícones" },
+    "acento":     { "nome": "Dourado Luz", "token": "tl-gold-2", "hex": "#E8C468", "rgb": [232, 196, 104], "origem": "site, variável --tl-gold-2 (exato); cor de texto mais usada a seguir ao creme (kickers, etiquetas, visto)", "papel": "kickers, etiquetas técnicas, visto ✓, palavra-chave, fim do gradiente" },
+    "gradienteDourado": { "css": "linear-gradient(120deg, #C9A24B, #E8C468)", "origem": "site, --tl-gold-gradient (exato)", "papel": "barras, selos, varrimento de luz da transição; nunca em blocos grandes" },
+    "douradoLogo": { "hex": "#E2A633", "rgb": [226, 166, 51], "origem": "média dos píxeis opacos do PNG do logótipo (canvas); gradiente interno de ≈ #D09020 a ≈ #F8C048", "papel": "só no logótipo (é o próprio ficheiro). Não usar como cor de UI: é mais laranja do que o dourado do site" },
+    "fundoClaro": { "nome": "Creme", "token": "tl-ink", "hex": "#F5F0E4", "rgb": [245, 240, 228], "origem": "site, --tl-ink (exato)", "papel": "texto principal sobre escuro; preenchimento do botão CTA (texto #0B0A08); fundo claro pontual (cartão de fecho)" },
+    "fundoEscuro": { "nome": "Noite Quente", "token": "tl-bg", "hex": "#0B0A08", "rgb": [11, 10, 8], "origem": "site, --tl-bg (exato), body background", "papel": "fundo principal de vídeo e redes; texto do botão CTA" },
+    "fundoElevado": { "nome": "Carvão", "token": "tl-bg-raised", "hex": "#14120E", "rgb": [20, 18, 14], "origem": "site, --tl-bg-raised (exato)", "papel": "secções e cartões sobre Noite Quente" },
+    "texto": { "sobreEscuro": "#F5F0E4", "sobreClaro": "#0B0A08", "sobreDourado": "#17130A", "origem": "site (exato; #17130A medido no texto sobre dourado)" },
+    "vidro": {
+      "fundo": "rgba(11,10,8,0.38) a 0.62",
+      "preenchimento": "linear-gradient(150deg, rgba(245,240,228,0.14) 0%, rgba(245,240,228,0.04) 46%, rgba(201,162,75,0.12) 100%)",
+      "borda": "1px rgba(245,240,228,0.14)",
+      "blur": "blur(22px) saturate(165%)",
+      "sombra": "inset 0 1px 0 rgba(245,240,228,.14), inset 0 -1px 0 rgba(0,0,0,.28), 0 24px 60px -26px rgba(0,0,0,.75)",
+      "origem": "site, --tl-glass-* e backgroundImage computados (alfas lidos nos elementos; sombra interior com alfas aproximados, a confirmar)"
+    },
+    "neutros": [
+      { "token": "tl-muted", "hex": "#8A8477", "origem": "site --tl-muted (exato)", "papel": "texto secundário sobre #0B0A08 (5,32:1) e #14120E (5,03:1); NÃO usar sobre creme (3,27:1)" },
+      { "token": "creme-72", "hex": "#B3B0A6", "origem": "creme a 72 % sobre Noite (o site usa creme com alfa 0,72–0,94)", "papel": "texto corrido secundário sobre escuro" },
+      { "token": "linha", "hex": "#2C2A27", "origem": "creme a 14 % sobre Noite (derivado)", "papel": "bordas, divisórias, curvas de nível decorativas" },
+      { "token": "superficie-2", "hex": "#1E1B15", "origem": "derivado, a confirmar", "papel": "terceiro nível de superfície" },
+      { "token": "texto-apoio-claro", "hex": "#5E594F", "origem": "derivado, a confirmar", "papel": "texto secundário sobre creme (6,12:1)" }
+    ],
+    "proporcao": "70 % Noite/Carvão · 20 % creme (texto) · ≤ 8 % dourado · imagem quente dos filmes por cima",
+    "contrasteAA": [
+      ["#F5F0E4 sobre #0B0A08", "17,40:1 AAA"],
+      ["#F5F0E4 sobre #14120E", "16,45:1 AAA"],
+      ["#E8C468 sobre #0B0A08", "11,81:1 AAA"],
+      ["#C9A24B sobre #0B0A08", "8,25:1 AAA"],
+      ["#C9A24B sobre #14120E", "7,80:1 AAA"],
+      ["#8A8477 sobre #0B0A08", "5,32:1 AA"],
+      ["#8A8477 sobre #1E1B15", "4,62:1 AA (limite)"],
+      ["#17130A sobre #E8C468", "11,05:1 AAA"],
+      ["#0B0A08 sobre #F5F0E4 (CTA)", "17,40:1 AAA"],
+      ["#E2A633 (logo) sobre #0B0A08", "9,17:1"],
+      ["#E2A633 (logo) sobre #F5F0E4", "1,90:1 FALHA: logótipo dourado nunca sobre claro"],
+      ["#C9A24B sobre #F5F0E4", "2,11:1 FALHA: dourado nunca como texto sobre creme"]
+    ]
+  },
+
+  "tipografia": {
+    "display": { "familia": "Cabinet Grotesk", "pesos": [700, 900], "uso": "títulos (h2/h3) e números grandes; 900 só em palavras-chave ou números", "tracking": "-0.02em a -0.04em (site: -0.04em em títulos de secção, -0.01em em h3)", "entrelinha": "0.95–1.0", "caixa": "frase (sentence case), termina em ponto final", "fonte": "Fontshare (Indian Type Foundry), licença Fontshare gratuita para uso comercial" },
+    "texto": { "familia": "Inter Tight", "pesos": [400, 500, 600, 700], "uso": "corpo, legendas, botões (CTA 600); o título-gancho dos filmes no site usa Inter Tight 700 a -0.045em", "tracking": "normal no corpo; -0.045em em títulos 700", "entrelinha": "1.4–1.5", "fonte": "Google Fonts, OFL" },
+    "etiqueta": { "familia": "JetBrains Mono", "pesos": [400, 500], "uso": "kickers de secção (500, maiúsculas, +0.14em, dourado #E8C468) e etiquetas técnicas (400, maiúsculas, +0.06em a +0.12em: CLASSE IV · OSB 3/4)", "fonte": "Google Fonts, OFL" },
+    "ficheiros": [],
+    "carregamento": [
+      "https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@700,900&display=swap",
+      "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    ],
+    "notas": [
+      "Não há ficheiros de fonte locais: carregar sempre pelas CDNs acima. Confirmado em Chromium neste ambiente: Cabinet Grotesk 700 e 900 carregam (document.fonts = loaded).",
+      "O site pede peso 800 em alguns h2 mas só carrega 700/900; no reel usar só 700 e 900.",
+      "Fallback: ui-sans-serif, system-ui / ui-monospace."
+    ],
+    "hierarquiaVideo1080": { "gancho": "Cabinet Grotesk 900 · 96–120 px · -0.04em", "titulo": "Cabinet Grotesk 700 · 64–80 px · -0.03em", "kicker": "JetBrains Mono 500 · 24–28 px · +0.14em · MAIÚSCULAS · #E8C468", "etiqueta": "JetBrains Mono 400 · 22 px · +0.10em · MAIÚSCULAS", "corpo": "Inter Tight 400/500 · 34–40 px", "cta": "Inter Tight 600 · 36 px" }
+  },
+
+  "logo": {
+    "descricao": "Selo circular dourado: casa estilizada com estrutura de montantes, ® no canto superior direito, TIMBERLINE em maiúsculas espaçadas, 'Construção Wood Frame' por baixo e filete curvo, tudo dentro de um anel fino.",
+    "ficheiros": ["assets/clientes/timberline/marca/timberline-logo-source.png (500×500, fundo transparente, só dourado)"],
+    "emFalta": "versão vetorial (SVG/AI/PDF) e versões oficiais negativa/monocromática: pedir ao cliente",
+    "areaDeProtecao": "12 % do diâmetro do selo à volta (60 px no PNG de 500 px). No site o selo vive dentro de um disco de vidro escuro; em vídeo pode ir sobre foto só com esse disco (#0B0A08 a 55–62 % + blur)",
+    "tamanhoMinimoPx": 140,
+    "tamanhoMinimoNota": "140 px de diâmetro num ecrã 1080 de largura para 'Construção Wood Frame' ficar legível; abaixo disso só como selo decorativo (ex.: canto do ecrã a 96 px), nunca como assinatura final",
+    "tamanhoFecho": "360–440 px de diâmetro no cartão final 1080×1920",
+    "versoes": {
+      "positiva": "dourado original sobre #0B0A08 / #14120E / foto escurecida (oficial)",
+      "negativa": "selo a creme #F5F0E4 sobre Noite (derivada por máscara do PNG, a confirmar com o cliente)",
+      "monocromatica": "selo a #0B0A08 sobre creme #F5F0E4 (derivada, a confirmar). É a única forma admissível sobre fundo claro"
+    },
+    "proibicoes": [
+      "Selo dourado sobre fundo claro ou creme (1,90:1)",
+      "Recolorir o gradiente, trocá-lo pelo dourado de UI ou aplicar outras cores",
+      "Esticar, rodar, inclinar ou cortar o anel",
+      "Separar a casa do texto ou recompor TIMBERLINE noutra fonte (não há versão só-símbolo aprovada)",
+      "Retirar o ®",
+      "Brilho exterior forte, biselados, sombras duras ou contorno extra",
+      "Ampliar o PNG acima de 500 px de diâmetro sem vetorial (perde nitidez)",
+      "Colocar sobre zonas de foto movimentadas sem o disco de vidro escuro"
+    ]
+  },
+
+  "tom": {
+    "personalidade": ["engenheira com alma", "serena e confiante", "precisa, sem jargão gratuito", "quente, próxima da família", "premium sem ostentação"],
+    "fazemos": [
+      "Frases curtas, declarativas, a terminar em ponto: 'Cinco camadas, uma só casa.'",
+      "Nomear o material e a norma exata: 'Classe IV', 'OSB 3/4', 'Euroclasse A1'",
+      "Traduzir o técnico em benefício sentido: 'a casa respira', 'O silêncio de uma casa bem isolada'",
+      "Tratar o cliente por 'consigo'/'a sua casa' (formal, PT-PT)",
+      "Contrastar com o mercado sem nomear concorrentes: 'Onde o mercado standard para, nós continuamos.'",
+      "Falar como coletivo, 'nós'"
+    ],
+    "evitamos": [
+      "'Casas de madeira' ou 'casas pré-fabricadas' (o site diz: 'A Timberline não constrói casas de madeira.')",
+      "Superlativos vazios: 'a melhor', 'revolucionária', 'incrível'",
+      "Números ou prazos que o site não dá (ex.: 'pronta em 4 meses', 'poupa 70 %')",
+      "Tu/você coloquial e PT-BR",
+      "Pontos de exclamação e emojis",
+      "Atribuir Euroclasse A1 à fibra de madeira (A1 é da lã de rocha incombustível)"
+    ],
+    "exemplos": [
+      "Construímos hoje os lares de amanhã.",
+      "Tudo começa no chão certo.",
+      "Rigor desde a primeira viga.",
+      "Cinco camadas, uma só casa.",
+      "Selada contra o tempo.",
+      "Uma pele contínua, sem fissuras.",
+      "O que não se vê, sente-se.",
+      "Três formas de construir consigo.",
+      "Vamos construir a sua casa."
+    ]
+  },
+
+  "factosTecnicos": {
+    "estrutura": "Casquinha Branca / Abeto (Picea abies) lamelado colado, autoclave Classe IV + painéis OSB 3/4 (contraventamento)",
+    "isolamento": "Fibra de madeira (exterior) + lã de rocha (miolo das paredes, incombustível, Euroclasse A1)",
+    "estanqueidade": "Membranas betuminosas aplicadas por fusão térmica (cobertura) + barreiras de vapor inteligentes",
+    "fachada": "ETICS em fibra de madeira com barramento armado em rede de fibra de vidro · 0 pontes térmicas",
+    "conforto": "VMC de duplo fluxo com recuperação de calor · ar puro, filtrado",
+    "fundacao": "Laje sobre isolamento XPS e membrana impermeável",
+    "servicos": ["Moradias Personalizadas", "Chave na Mão", "Estruturas em Madeira"],
+    "beneficios": ["Sustentabilidade", "Eficiência Energética", "Durabilidade", "Rapidez de Construção"],
+    "cta": "Falar Connosco",
+    "ctaNota": "O site tem também 'Iniciar Conversa' no topo; o botão do formulário de contacto é 'Falar Connosco', que é o rótulo decidido para o reel.",
+    "contactos": { "telefones": ["925 392 248", "924 316 442"], "email": "geraltimberline@gmail.com", "site": "timberline.pt" },
+    "aConfirmar": ["Texto 'Barreira de vapor selada' no plano de selagem (a fita de juntas não aparece no site)"]
+  },
+
+  "motion": {
+    "curvaEntrada": "cubic-bezier(0.16, 1, 0.3, 1) (expo-out, a mesma curva das animações do site: tl-rise, tl-panel-in)",
+    "curvaSaida": "cubic-bezier(0.7, 0, 0.84, 0) curta (a confirmar)",
+    "duracoes": "UI 0,45–0,8 s (site: 0,45/0,55/0,8 s); planos 2,5–4 s; nada abaixo de 0,3 s",
+    "ritmoBPM": 84,
+    "ritmoNota": "a confirmar com a faixa escolhida",
+    "assinaturaVisual": "Vidro escuro (blur 22 px, saturação 165 %, borda creme 14 %) sobre imagem quente de fim de tarde; dourado só em filetes, kickers e luz; câmara lenta e contínua (travelling, dolly-in), nunca shake; curvas de nível finas a girar devagar como textura (o site usa 'tl-rings-turn' de 160 s)",
+    "transicaoDaMarca": "Veio de Luz: uma lâmina de luz dourada (gradiente 120°, #C9A24B → #E8C468, 8–12 % da largura, desfocada) atravessa o ecrã na diagonal da esquerda-baixo para a direita-cima em 0,7 s, como sol rasante sobre um vidro. Onde passa, o plano seguinte assenta com blur 22 px → 0 e escala 1,04 → 1,00 (expo-out). Coincide com o som-assinatura.",
+    "lettering": "títulos sobem 24 px com fade e blur 6 → 0 px, palavra a palavra, 60 ms de desfasamento; kickers mono aparecem por máscara da esquerda",
+    "grading": "luz quente de fim de tarde: realces âmbar, sombras neutras-quentes (nunca azuladas), contraste suave, grão leve"
+  },
+
+  "som": {
+    "genero": "acústico minimal e quente: piano abafado (felt) + guitarra acústica dedilhada + contrabaixo suave; sem batidas eletrónicas",
+    "bpm": 84,
+    "bpmNota": "a confirmar",
+    "sfxAssinatura": [
+      "Toque de Madeira (assinatura): dois nós dos dedos numa viga de lamelado colado, grave e seco, com cauda curta de sala de madeira (≈ 0,6 s de reverb). Toca no Veio de Luz e na entrada do logótipo",
+      "Apoio: deslizar de painel OSB, encaixe seco de montante, roçar suave de lã/fibra, membrana a colar (tudo baixo, por baixo da música)"
+    ],
+    "voz": "PT-PT, timbre médio-grave, calma e próxima, ritmo pausado, sem tom publicitário (a confirmar se há locução ou só texto)",
+    "mistura": "música a -18 LUFS de fundo sob voz; som-assinatura 3 dB acima da música; final em -14 LUFS integrados para redes"
+  },
+
+  "banners": { "formatos": ["1080x1920", "1080x1350", "1080x1080", "1920x1080", "1584x396 (LinkedIn)", "820x312 (Facebook)"] },
+
+  "regras": [
+    "Nunca misturar identidades: material Timberline aparece em moldura Timberline; nada do vocabulário ORA (navy, amarelo, íris, faixa a 18°) entra nas peças Timberline.",
+    "Fundo escuro quente por defeito; creme só como texto, CTA ou cartão final pontual.",
+    "Dourado contido: ≤ 8 % da área, nunca em grandes blocos nem como texto sobre claro.",
+    "Usar só factos do site (factosTecnicos). Nada de prazos, preços, percentagens ou certificações que o site não diga.",
+    "Euroclasse A1 refere-se à lã de rocha; não a atribuir à fibra de madeira nem à casa inteira.",
+    "CTA: 'Falar Connosco' + timberline.pt; botão creme #F5F0E4 com texto #0B0A08, cantos retos (border-radius 0, como no site).",
+    "Fontes só por CDN (Fontshare + Google Fonts); não descarregar ficheiros.",
+    "O que está marcado 'a confirmar' é valor de trabalho, não oficial."
+  ]
+}

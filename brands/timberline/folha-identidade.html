@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Timberline · Folha de identidade v1</title>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@700,900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#0B0A08; --raised:#14120E; --s2:#1E1B15; --ink:#F5F0E4; --muted:#8A8477; --ink72:#B3B0A6; --line:#2C2A27;
+  --g1:#C9A24B; --g2:#E8C468; --ongold:#17130A; --logo:#E2A633;
+  --grad:linear-gradient(120deg,var(--g1),var(--g2));
+  --ease:cubic-bezier(0.16,1,0.3,1);
+  --display:"Cabinet Grotesk",ui-sans-serif,system-ui,sans-serif;
+  --text:"Inter Tight",ui-sans-serif,system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1600px;height:2000px;background:var(--bg);color:var(--ink);font-family:var(--text);overflow:hidden}
+body{position:relative;padding:64px 72px}
+/* curvas de nível decorativas */
+.rings{position:absolute;right:-260px;top:-240px;width:900px;height:900px;pointer-events:none;opacity:.5}
+.kicker{font-family:var(--mono);font-weight:500;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--g2)}
+.tag{font-family:var(--mono);font-weight:400;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+h2{font-family:var(--display);font-weight:700;font-size:28px;letter-spacing:-.03em;line-height:1;margin:6px 0 16px}
+.glass{background:rgba(11,10,8,.5);background-image:linear-gradient(150deg,rgba(245,240,228,.14) 0%,rgba(245,240,228,.04) 46%,rgba(201,162,75,.12) 100%);
+  border:1px solid rgba(245,240,228,.14);backdrop-filter:blur(22px) saturate(165%);-webkit-backdrop-filter:blur(22px) saturate(165%);
+  box-shadow:inset 0 1px 0 rgba(245,240,228,.14),inset 0 -1px 0 rgba(0,0,0,.28),0 24px 60px -26px rgba(0,0,0,.75);border-radius:22px}
+
+/* HEADER */
+header{display:flex;align-items:center;gap:40px;height:190px;position:relative}
+.disc{width:176px;height:176px;border-radius:50%;display:grid;place-items:center;flex:none}
+.disc img{width:150px;height:150px}
+header h1{font-family:var(--display);font-weight:900;font-size:96px;letter-spacing:-.04em;line-height:.9}
+header .sub{display:flex;gap:28px;align-items:baseline;margin-top:14px}
+header .sub p{font-size:22px;color:var(--ink72)}
+header .meta{margin-left:auto;text-align:right;align-self:flex-start;padding-top:18px;line-height:1.9}
+
+section{margin-top:30px;position:relative}
+.row{display:grid;gap:24px}
+
+/* LOGO */
+.logos{grid-template-columns:repeat(3,1fr)}
+.lcard{height:190px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;position:relative;border:1px solid var(--line)}
+.lcard canvas,.lcard img{width:140px;height:140px;margin-bottom:18px}
+.lcard .tag{position:absolute;left:20px;bottom:16px}
+.lcard .tag.r{left:auto;right:20px}
+.lcard.light{background:var(--ink);border-color:var(--ink)}
+.lcard.light .tag{color:#5E594F}
+.logo-rules{display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;margin-top:12px;font-size:14px;line-height:1.5;color:var(--ink72)}
+.logo-rules b{color:var(--ink);font-weight:600}
+.no{color:var(--muted)} .no b{color:#d98b6a}
+
+/* PALETA */
+.pal{grid-template-columns:1.25fr 1.25fr 1fr 1fr 1fr 1fr 1fr}
+.sw{height:160px;border-radius:16px;padding:18px;display:flex;flex-direction:column;justify-content:flex-end;border:1px solid var(--line);position:relative}
+.sw .hex{font-family:var(--mono);font-size:19px;font-weight:500;letter-spacing:.02em}
+.sw .nm{font-family:var(--display);font-weight:700;font-size:20px;letter-spacing:-.02em;margin-top:4px}
+.sw .rl{font-size:12px;line-height:1.35;margin-top:6px;opacity:.85}
+.sw .ratio{position:absolute;top:16px;left:18px;font-family:var(--mono);font-size:12px;letter-spacing:.06em}
+.gradbar{height:44px;border-radius:12px;background:var(--grad);margin-top:14px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;color:var(--ongold);font-family:var(--mono);font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+.palnote{display:flex;gap:28px;margin-top:10px;font-size:14px;color:var(--ink72)}
+.palnote span b{color:var(--ink);font-weight:600}
+
+/* TIPO */
+.tipo{grid-template-columns:1.35fr 1fr 1fr}
+.tcard{padding:20px 26px;border-radius:18px;background:var(--raised);border:1px solid var(--line);height:204px;display:flex;flex-direction:column}
+.tcard .spec{margin-top:auto}
+.big{font-family:var(--display);font-weight:900;font-size:56px;letter-spacing:-.04em;line-height:.95}
+.big em{font-style:normal;font-weight:700}
+.tx{font-size:17px;line-height:1.42;color:var(--ink72)}
+.tx strong{color:var(--ink);font-weight:600}
+.mn{font-family:var(--mono);text-transform:uppercase}
+.mn .k{font-weight:500;font-size:18px;letter-spacing:.14em;color:var(--g2)}
+.mn .t{font-weight:400;font-size:15px;letter-spacing:.1em;color:var(--ink);margin-top:10px;display:inline-block;border:1px solid rgba(201,162,75,.6);border-radius:999px;padding:8px 16px}
+.tcard .tag{margin-top:10px;line-height:1.6}
+
+/* APLICAÇÕES */
+.apps{grid-template-columns:262px 300px 262px minmax(0,1fr);align-items:start}
+.frame{position:relative;overflow:hidden;border-radius:18px;border:1px solid var(--line);background:#000}
+.f916{width:262px;height:466px}
+.f45{width:300px;height:375px}
+.frame .ph{position:absolute;inset:0;background-size:cover;background-position:center;filter:saturate(1.05)}
+.frame .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,10,8,.15) 0%,rgba(11,10,8,.1) 40%,rgba(11,10,8,.88) 100%)}
+.frame .corner{position:absolute;top:14px;left:14px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center}
+.frame .corner img{width:40px;height:40px}
+.frame .content{position:absolute;left:18px;right:18px;bottom:20px}
+.frame .k{font-family:var(--mono);font-weight:500;font-size:10.5px;letter-spacing:.14em;color:var(--g2);text-transform:uppercase}
+.frame .h{font-family:var(--display);font-weight:700;font-size:28px;letter-spacing:-.035em;line-height:.98;margin-top:8px}
+.chip{display:inline-flex;gap:8px;align-items:center;margin-top:12px;padding:7px 12px;border-radius:999px;font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--ink);text-transform:uppercase}
+.chip i{width:6px;height:6px;border-radius:50%;background:var(--g2)}
+.veio{position:absolute;inset:-20%;background:linear-gradient(120deg,transparent 44%,rgba(201,162,75,.0) 45%,rgba(232,196,104,.55) 50%,rgba(201,162,75,0) 55%,transparent 56%);filter:blur(10px);mix-blend-mode:screen}
+.dif{padding:16px 16px 14px;border-radius:16px;margin-top:12px}
+.dif .row1{display:flex;gap:10px;align-items:center}
+.ok{width:22px;height:22px;border-radius:50%;background:var(--grad);display:grid;place-items:center;color:var(--ongold);font-size:13px;font-weight:700}
+.x{width:22px;height:22px;border-radius:50%;border:1px solid var(--muted);display:grid;place-items:center;color:var(--muted);font-size:12px}
+.dif .lab{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--g2)}
+.dif .lab.s{color:var(--muted)}
+.dif p{font-family:var(--text);font-weight:600;font-size:14px;line-height:1.3;margin:8px 0 10px}
+.dif p.s{font-weight:400;color:var(--muted);text-decoration:line-through;margin-bottom:0}
+.endcard{background:radial-gradient(120% 70% at 50% 25%,#1E1B15 0%,#0B0A08 70%)}
+.endcard .ph{opacity:.28;filter:blur(8px) saturate(.9)}
+.endcard .inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 20px}
+.endcard .inner img{width:140px;height:140px}
+.endcard .h{font-size:30px;margin-top:22px}
+.cta{margin-top:20px;background:var(--ink);color:var(--bg);font-family:var(--text);font-weight:600;font-size:15px;padding:12px 22px;border-radius:0}
+.url{margin-top:12px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--ink72)}
+.capt{margin-top:10px}
+
+/* MOTION + SOM */
+.ms{display:flex;flex-direction:column;gap:12px;min-width:0}
+.mcard{padding:16px 20px;border-radius:18px;background:var(--raised);border:1px solid var(--line)}
+.mcard h3{font-family:var(--display);font-weight:700;font-size:22px;letter-spacing:-.02em;margin:4px 0 6px}
+.mcard p{font-size:13.5px;line-height:1.45;color:var(--ink72)}
+.mcard p b{color:var(--ink);font-weight:600}
+.strip{display:flex;gap:6px;margin-top:10px}
+.strip div{flex:1;height:54px;border-radius:8px;position:relative;overflow:hidden;background-size:cover;background-position:center}
+.strip div:after{content:"";position:absolute;inset:0;background:rgba(11,10,8,.25)}
+.strip .b{background:linear-gradient(120deg,transparent 30%,rgba(232,196,104,.85) 50%,transparent 70%),#14120E}
+.wave{display:flex;align-items:center;gap:3px;height:40px;margin-top:8px}
+.wave span{width:5px;border-radius:3px;background:var(--grad)}
+.voice{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:8px;font-size:13px;line-height:1.45}
+.voice .y{color:var(--ink)} .voice .n{color:var(--muted)}
+.voice h4{font-family:var(--mono);font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px}
+.voice .y h4{color:var(--g2)}
+
+footer{position:absolute;left:72px;right:72px;bottom:40px;display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:16px}
+</style>
+</head>
+<body>
+<svg class="rings" viewBox="0 0 900 900" fill="none" stroke="#C9A24B" stroke-opacity=".16">
+  <path d="M450 120c180 10 330 140 320 330s-150 320-330 310-320-150-310-330 140-320 320-310z"/>
+  <path d="M452 190c140 8 258 112 250 262s-118 250-258 242-250-118-242-258 110-254 250-246z"/>
+  <path d="M455 260c100 6 186 82 180 192s-86 180-186 174-180-86-174-186 80-186 180-180z"/>
+  <path d="M458 330c62 4 116 52 112 122s-54 112-116 108-112-54-108-116 50-118 112-114z"/>
+  <path d="M460 395c28 2 52 24 50 56s-24 50-52 48-50-24-48-52 22-54 50-52z"/>
+</svg>
+
+<header>
+  <div class="disc glass" style="border-radius:50%"><img src="../../assets/clientes/timberline/marca/timberline-logo-source.png" alt="Timberline"></div>
+  <div>
+    <div class="kicker">Brand kit · v1 · Construção Wood Frame</div>
+    <h1>Timberline.</h1>
+    <div class="sub"><p>Construímos hoje os lares de amanhã.</p></div>
+  </div>
+  <div class="meta tag">timberline.pt<br>30 nov 2026<br>cores medidas no CSS do site</div>
+</header>
+
+<!-- LOGO -->
+<section>
+  <div class="kicker">01 · Logótipo · selo dourado</div>
+  <h2>Selo sempre inteiro, sempre sobre escuro.</h2>
+  <div class="row logos">
+    <div class="lcard" style="background:var(--bg)"><img src="../../assets/clientes/timberline/marca/timberline-logo-source.png" alt=""><span class="tag">Positiva · oficial</span><span class="tag r">sobre #0B0A08</span></div>
+    <div class="lcard" style="background:var(--raised)"><canvas id="neg" width="340" height="340"></canvas><span class="tag">Negativa · creme · a confirmar</span><span class="tag r">sobre #14120E</span></div>
+    <div class="lcard light"><canvas id="mono" width="340" height="340"></canvas><span class="tag">Monocromática · a confirmar</span><span class="tag r">sobre #F5F0E4</span></div>
+  </div>
+  <div class="logo-rules">
+    <div><b>Proteção:</b> 12 % do diâmetro à volta. <b>Mínimo:</b> 140 px num ecrã 1080; 96 px só como selo de canto. <b>Fecho do reel:</b> 360–440 px.</div>
+    <div><b>Sobre foto:</b> dentro de um disco de vidro escuro (Noite 55–62 % + blur 22 px), como no cabeçalho do site. Só PNG 500 px; vetorial por pedir.</div>
+    <div class="no"><b>Nunca:</b> dourado sobre claro (1,90:1) · recolorir · esticar, rodar ou cortar o anel · separar a casa do texto · tirar o ® · brilhos e biselados.</div>
+  </div>
+</section>
+
+<!-- PALETA -->
+<section>
+  <div class="kicker">02 · Paleta · variáveis --tl-* do site</div>
+  <h2>Noite quente, creme e dourado contido.</h2>
+  <div class="row pal">
+    <div class="sw" style="background:#0B0A08"><span class="ratio" style="color:var(--muted)">FUNDO ESCURO · 70 %</span><div class="hex">#0B0A08</div><div class="nm">Noite Quente</div><div class="rl" style="color:var(--ink72)">--tl-bg · fundo principal, texto do CTA</div></div>
+    <div class="sw" style="background:#F5F0E4;color:#0B0A08;border-color:#F5F0E4"><span class="ratio" style="color:#5E594F">TEXTO · CLARO · 17,4:1</span><div class="hex">#F5F0E4</div><div class="nm">Creme</div><div class="rl">--tl-ink · texto sobre escuro, botão CTA</div></div>
+    <div class="sw" style="background:#C9A24B;color:#17130A;border-color:#C9A24B"><span class="ratio">PRIMÁRIA · 8,3:1</span><div class="hex">#C9A24B</div><div class="nm">Dourado Timberline</div><div class="rl">--tl-gold-1 · filetes, ícones</div></div>
+    <div class="sw" style="background:#E8C468;color:#17130A;border-color:#E8C468"><span class="ratio">ACENTO · 11,8:1</span><div class="hex">#E8C468</div><div class="nm">Dourado Luz</div><div class="rl">--tl-gold-2 · kickers, ✓, destaque</div></div>
+    <div class="sw" style="background:#14120E"><span class="ratio" style="color:var(--muted)">ELEVADO</span><div class="hex">#14120E</div><div class="nm">Carvão</div><div class="rl" style="color:var(--ink72)">--tl-bg-raised · cartões</div></div>
+    <div class="sw" style="background:#1E1B15"><span class="ratio" style="color:#8A8477">5,3:1 S/ NOITE</span><div class="hex" style="color:#8A8477">#8A8477</div><div class="nm" style="color:#8A8477">Muted</div><div class="rl" style="color:var(--ink72)">--tl-muted · texto secundário</div></div>
+    <div class="sw" style="background:#0B0A08"><span class="ratio" style="color:var(--muted)">SÓ NO LOGO</span><div class="hex" style="color:#E2A633">#E2A633</div><div class="nm" style="color:#E2A633">Dourado do selo</div><div class="rl" style="color:var(--ink72)">média do PNG · não usar em UI</div></div>
+  </div>
+  <div class="gradbar"><span>--tl-gold-gradient · 120° · #C9A24B → #E8C468</span><span>≤ 8 % da área</span></div>
+  <div class="palnote"><span><b>Neutros:</b> #B3B0A6 texto 2.º · #2C2A27 linhas · #1E1B15 superfície (a confirmar)</span><span><b>Falha AA:</b> dourado sobre creme (2,1:1) · muted sobre creme (3,3:1)</span></div>
+</section>
+
+<!-- TIPO -->
+<section>
+  <div class="kicker">03 · Tipografia · via CDN (Fontshare + Google Fonts)</div>
+  <h2>Títulos apertados, texto limpo, etiquetas de engenharia.</h2>
+  <div class="row tipo">
+    <div class="tcard"><div class="big">Cinco camadas, <em>uma só casa.</em></div><div class="tag">Cabinet Grotesk 900 / 700 · tracking −0.02 a −0.04em · entrelinha 0,95</div></div>
+    <div class="tcard"><div class="tx"><strong>Inter Tight 400–700.</strong> Constrói estruturas de engenharia com a alma da madeira: precisão milimétrica, materiais certificados e o conforto de uma casa que respira.</div><div class="tag spec">Corpo 400/500 · CTA 600 · gancho 700 −0.045em</div></div>
+    <div class="tcard mn"><div class="k">Sistema construtivo</div><div><span class="t">Classe IV · OSB 3/4</span></div><div><span class="t">Euroclasse A1</span></div><div class="tag spec" style="text-transform:none">JetBrains Mono 500 / 400 · +0.14em / +0.10em</div></div>
+  </div>
+</section>
+
+<!-- APLICAÇÕES + MOTION/SOM -->
+<section>
+  <div class="kicker">04 · Aplicações · motion · som</div>
+  <h2>Vidro escuro sobre luz de fim de tarde.</h2>
+  <div class="row apps">
+    <div>
+      <div class="frame f916">
+        <div class="ph" style="background-image:url(../../assets/clientes/timberline/filmes/film-02-estrutura-portrait-poster.jpg)"></div>
+        <div class="shade"></div>
+        <div class="veio"></div>
+        <div class="corner glass" style="border-radius:50%"><img src="../../assets/clientes/timberline/marca/timberline-logo-source.png" alt=""></div>
+        <div class="content">
+          <div class="k">Estrutura</div>
+          <div class="h">Rigor desde a primeira viga.</div>
+          <div class="chip glass"><i></i>Classe IV · OSB 3/4</div>
+        </div>
+      </div>
+      <div class="tag capt">Reel 9:16 · plano técnico + Veio de Luz</div>
+    </div>
+    <div>
+      <div class="frame f45">
+        <div class="ph" style="background-image:url(../../assets/clientes/timberline/filmes/film-06-conforto-poster.jpg)"></div>
+        <div class="shade" style="background:linear-gradient(180deg,rgba(11,10,8,.55),rgba(11,10,8,.9))"></div>
+        <div class="content" style="top:22px;bottom:auto">
+          <div class="k">Diferenciais</div>
+          <div class="h" style="font-size:24px">Onde o mercado standard para, nós continuamos.</div>
+          <div class="dif glass">
+            <div class="row1"><span class="ok">✓</span><span class="lab">TIMBERLINE</span></div>
+            <p>VMC de fluxo duplo com recuperação de calor</p>
+            <div class="row1"><span class="x">×</span><span class="lab s">STANDARD</span></div>
+            <p class="s">Ventilação natural sem controlo de ar</p>
+          </div>
+        </div>
+      </div>
+      <div class="tag capt">Post 4:5 · cartão de vidro</div>
+    </div>
+    <div>
+      <div class="frame f916 endcard">
+        <div class="ph" style="background-image:url(../../assets/clientes/timberline/filmes/film-13-final-poster.jpg)"></div>
+        <div class="inner">
+          <img src="../../assets/clientes/timberline/marca/timberline-logo-source.png" alt="">
+          <div class="h">Vamos construir a sua casa.</div>
+          <div class="cta">Falar Connosco</div>
+          <div class="url">TIMBERLINE.PT</div>
+        </div>
+      </div>
+      <div class="tag capt">Cartão final · CTA real, cantos retos</div>
+    </div>
+    <div class="ms">
+      <div class="mcard">
+        <div class="kicker">Transição da marca</div>
+        <h3>Veio de Luz</h3>
+        <p>Lâmina dourada a 120° (#C9A24B → #E8C468) cruza o ecrã em <b>0,7 s</b>, como sol rasante num vidro. O plano seguinte assenta: <b>blur 22 → 0</b>, escala 1,04 → 1. Curva <b>cubic-bezier(0.16, 1, 0.3, 1)</b>, a do site.</p>
+        <div class="strip">
+          <div style="background-image:url(../../assets/clientes/timberline/filmes/film-03-contraventamento-poster.jpg)"></div>
+          <div class="b"></div>
+          <div style="background-image:url(../../assets/clientes/timberline/filmes/film-04-isolamento-poster.jpg);filter:blur(3px)"></div>
+          <div style="background-image:url(../../assets/clientes/timberline/filmes/film-04-isolamento-poster.jpg)"></div>
+        </div>
+      </div>
+      <div class="mcard">
+        <div class="kicker">Som-assinatura</div>
+        <h3>Toque de Madeira</h3>
+        <p>Dois nós dos dedos numa viga de lamelado: grave, seco, cauda de sala de madeira ≈ 0,6 s. Por baixo, acústico minimal com piano abafado e guitarra dedilhada, <b>84 BPM (a confirmar)</b>.</p>
+        <div class="wave" id="wave"></div>
+      </div>
+      <div class="mcard">
+        <div class="kicker">Tom de voz</div>
+        <div class="voice">
+          <div class="y"><h4>Fazemos</h4>"Selada contra o tempo."<br>"O que não se vê, sente-se."<br>Norma exata: Classe IV, OSB 3/4.</div>
+          <div class="n"><h4>Evitamos</h4>"Casas de madeira".<br>Superlativos, exclamações.<br>Prazos e números fora do site.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span class="tag">Timberline · Construção Wood Frame · brand kit v1</span>
+  <span class="tag">Cabinet Grotesk · Inter Tight · JetBrains Mono · tudo o que é derivado está marcado "a confirmar"</span>
+</footer>
+
+<script>
+// versões derivadas do PNG oficial por recoloração (canvas source-in)
+const img=new Image();
+img.onload=()=>{
+  for(const [id,col] of [["neg","#F5F0E4"],["mono","#0B0A08"]]){
+    const c=document.getElementById(id),x=c.getContext("2d");
+    x.drawImage(img,0,0,c.width,c.height);
+    x.globalCompositeOperation="source-in";x.fillStyle=col;x.fillRect(0,0,c.width,c.height);
+  }
+  document.body.dataset.logos="ok";
+};
+img.src="../../assets/clientes/timberline/marca/timberline-logo-source.png";
+// forma de onda do Toque de Madeira: ataque seco, decaimento curto
+const w=document.getElementById("wave");
+for(let i=0;i<64;i++){const s=document.createElement("span");
+  const t=i/63; const knock=(t<.06?t/.06:Math.exp(-(t-.06)*7)); const k2=t>.16?.75*Math.exp(-(t-.16)*9)*(t>.16):0;
+  const h=Math.max(2,40*Math.max(knock,k2)*(.75+.25*Math.sin(i*1.7)));s.style.height=h+"px";w.appendChild(s);}
+</script>
+</body>
+</html>
