@@ -462,7 +462,7 @@ function render(t) {
     /* ===== 7–11 · push-in no ecrã → filmes da estrutura ===== */
     const q = eio(P(t, 7.0, 8.1)), s = L(.444, 1.16, q);
     phoneSet({ s, cx: 540, cy: L(1090, 960, q), ry: L(-4, 0, q), shA: 1 - q });
-    $('#pg1').style.transform = `translateY(-3226px)`; $('#pg1').style.opacity = 1;
+    $('#pg1').style.transform = `translateY(-3226px)`; $('#pg1').style.opacity = (1 - P(t, 7.35, 7.75)).toFixed(3); // o texto do site sai antes do título
     $('#hdr').style.opacity = (1 - P(t, 7.3, 7.8)).toFixed(3);
     finger(0, 0, 0, 0, 0);
     // filme dentro do ecrã: escala que, no fim do push, iguala o enquadramento a ecrã inteiro
@@ -518,6 +518,8 @@ function render(t) {
     const S_END = 4234;
     let sc = L(0, 1368, eo(P(t, 23.0, 23.85)));
     sc = L(sc, S_END, eo(P(t, 24.0, 25.3)) );
+    // fecho: depois do toque, a página volta à galeria "Casas Timberline."
+    if (t >= 26) sc = L(S_END, 0, eio(P(t, 26.0, 27.1)));
     $('#pg2').style.transform = `translateY(${-sc.toFixed(1)}px)`;
     $('#hdr').style.opacity = 1;
     // dedo: dois gestos de swipe
@@ -548,7 +550,7 @@ function render(t) {
   if (t < 26) { show($('#seal'), false); show($('#url'), false); show($('#uline'), false); }
   title('T0', t, 0.5, 3.0, { stag: .08 });
   title('T1', t, 3.05, 7.0, { stag: .07 });
-  title('T2', t, 7.0, 11.0, { stag: .08 });
+  title('T2', t, 8.1, 11.0, { stag: .08 }); // entra só quando o filme já ocupa o ecrã (sem sobrepor o texto do site)
   title('T3', t, 11.0, 14.5, { stag: .08 });
   title('T4', t, 14.5, 18.0, { stag: .08 });
   title('T5', t, 18.15, 22.0, { stag: .08 });
