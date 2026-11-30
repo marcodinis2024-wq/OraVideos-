@@ -90,3 +90,35 @@ Há ainda uma galeria de 6 fotos de projetos, o logótipo (PNG de 500 px) e 5 í
   - Cabinet Grotesk 700/900 nos títulos (servida pela fontshare, bloqueada neste ambiente);
   - Inter Tight no texto;
   - JetBrains Mono em kickers e etiquetas.
+
+## 7. Versão 2: mais animada (feedback do cliente)
+
+Pedidos:
+- ritmo mais animado;
+- gancho novo: queda do espaço até uma casa Timberline;
+- os serviços saltam do ecrã do telemóvel como pop-ups;
+- retirar a barreira de vapor.
+
+**Melhorias às ideias:**
+- **Gancho com história:** "De todos os lugares do mundo…" (no espaço) → "…este pode ser o seu." (ao aterrar na casa). Faz a pergunta e dá a resposta em 3,5 s.
+- **Aterragem:** a câmara aterra na casa acabada do `film-08-casa`, o timelapse do cliente com o jardim, a piscina e a luz dourada. Ao recuar, revela-se que é o hero do site (floresta vista de cima), o que dá um match natural com o telemóvel.
+- **Serviços:** são três cartões de vidro 3D que saltam do ecrã para a câmara, um em cada batida, com mola e overshoot. Cada cartão tem o número, o título e a linha do site. Depois voltam a entrar no ecrã.
+- **Animação e energia:** cortes na batida, speed ramps nos filmes, micro camera shake na aterragem e um drop musical aos 3,0 s.
+
+**Mantém-se:** a estrutura, o isolamento (parede 3D + filme 06), a sala com o Veio de Luz, a galeria e o fecho com a galeria, o selo e o URL.
+
+| t (s) | Imagem | Texto | Som |
+|---|---|---|---|
+| 0,0–1,0 | Terra inteira (NASA Apollo 17) com estrelas e um push-in rápido | De todos os lugares do mundo… | Drone espacial e riser |
+| 1,0–1,8 | Vista de órbita (NASA), atmosfera a brilhar, a descer | | Whoosh ascendente |
+| 1,8–2,6 | Atravessa 2 camadas de nuvens (blur de velocidade e um clarão branco suave) | | Vento e passagem de ar |
+| 2,6–3,6 | Floresta vista de cima e a câmara desce até à casa (`film-08`, fim); micro-shake aos 3,0 | …este pode ser o seu. | Drop e impacto suave aos 3,0 |
+| 3,6–6,5 | Recuo: a casa vista de cima é o hero do site no telemóvel; scroll e toque em "Sistema" | O novo site da Timberline | Toque no ecrã |
+| 6,5–10,0 | Push-in no ecrã e cortes na batida: 01 fundação → 02 estrutura → 03 contraventamento (speed ramps) | Estrutura Wood Frame | Encaixes de madeira na batida |
+| 10,0–13,0 | Parede 3D com lã de rocha entre montantes → `film-06` | Isolamento entre montantes | Fibras e ar |
+| 13,0–16,0 | Veio de Luz → sala (`film-10`) | Da estrutura ao conforto | A música abre |
+| 16,0–21,0 | O telemóvel volta; 3 cartões de serviço saltam do ecrã aos 16,5 / 17,5 / 18,5 s e regressam aos 20,3 s | Três formas de construir consigo. · 01 Moradias Personalizadas · 02 Chave na Mão · 03 Estruturas em Madeira | 3 pops ascendentes e um whoosh de regresso |
+| 21,0–25,0 | Galeria "Casas Timberline." com 2 swipes e toque em "Falar Connosco" aos 24,5 s | Moradias à medida | Swipes e toque |
+| 25,0–30,0 | Telemóvel com a galeria, selo, "www.timberline.pt" e a linha dourada aos 26,0 s | Explore o novo site | Nota final |
+
+Imagens de stock: `assets/stock/timberline/`, com os créditos em `CREDITOS.md`. A Terra e a órbita são da NASA; as nuvens são do Unsplash.
